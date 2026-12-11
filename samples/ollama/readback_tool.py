@@ -2,8 +2,11 @@
 """Give a local Ollama model the number-readback tool.
 
 The model gets a question and a text. It can call number_readback to get
-exact read-backs, then answers using them. The tool does the number work,
-so a small model cannot misread a digit.
+exact read-backs, then answers using them. The tool does the number work.
+
+A model can still add its own wording around the numbers. So after the
+model's answer, the script prints the tool's own read-backs. Check numbers
+against those lines, not against the model's sentences.
 
   python3 samples/ollama/readback_tool.py
   OLLAMA_MODEL=qwen3.5:4b python3 samples/ollama/readback_tool.py "Read back the code in: Door code 0451."
@@ -63,6 +66,7 @@ def main():
         {"role": "user", "content": question},
     ]
     called = False
+    exact = []
     for _ in range(4):
         msg = chat(messages)
         messages.append(msg)
@@ -77,11 +81,19 @@ def main():
                 args = json.loads(args)
             result = number_readback_tool(args.get("text", "")) if fn["name"] == "number_readback" else {"error": "unknown tool"}
             called = True
+            if isinstance(result, list):
+                exact.extend(result)
             print(f"[tool] number_readback found {len(result)} numbers", file=sys.stderr)
             messages.append({"role": "tool", "tool_name": fn["name"], "content": json.dumps(result)})
     if not called:
         print("[note] the model answered without calling the tool", file=sys.stderr)
         sys.exit(3)
+    print("\nExact read-backs from the tool:")
+    for it in exact:
+        line = f"  {it['text']}  ->  {it['label']}"
+        if it.get("suggestion"):
+            line += f"   (in groups: {it['suggestion']})"
+        print(line)
 
 
 if __name__ == "__main__":
