@@ -4,3 +4,4 @@ harness/thorium/public/
 out/
 .sync/
 *.diff.png
+__pycache__/
