@@ -1,6 +1,7 @@
 // Thorium Web harness page.
 // URL parameters:
 //   manifest=sample/manifest.json   Readium manifest under fixtures/dist
+//   tool=number-readback            which tool to run (see web/tools.mjs)
 //   walk=1                          test mode: wait until every expected
 //                                   chapter frame has been processed
 import { useEffect } from 'react'
@@ -13,9 +14,10 @@ import {
 } from '@edrlab/thorium-web/reader'
 import '@edrlab/thorium-web/reader/styles'
 import { runOnDocument, recorder, unitIdFromUrl } from '../../web/adapter/dom-adapter.mjs'
-import * as probe from '../../probe/ts/probe-numbers.mjs'
+import { toolFromUrl } from '../../web/tools.mjs'
 
-const rec = recorder('thorium')
+const { id: toolId, tool } = toolFromUrl()
+const rec = recorder('thorium', toolId)
 const params = new URLSearchParams(location.search)
 const manifestUrl = new URL(params.get('manifest') || 'sample/manifest.json', location.href).href
 const walk = params.get('walk') === '1'
@@ -38,7 +40,7 @@ function useFrameAdapter(publication) {
       if (!doc || !doc.body || seen.has(doc) || !doc.body.textContent.trim()) return
       seen.add(doc)
       try {
-        rec.add(runOnDocument(doc, unitIdFor(doc, publication), probe))
+        rec.add(runOnDocument(doc, unitIdFor(doc, publication), tool))
       } catch (err) {
         rec.error(err?.stack || err)
       }

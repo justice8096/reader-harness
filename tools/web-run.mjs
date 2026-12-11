@@ -33,6 +33,24 @@ try {
   await page.waitForTimeout(Number(args.settle || 1500))
   state = await page.evaluate(() => globalThis.__RH__)
   await page.screenshot({ path: join(out, 'page.png') })
+  // If the tool gives labels, click the first marked number like a reader
+  // would, and record the text of the card that opens.
+  for (const frame of page.frames()) {
+    const mark = await frame.evaluate(() => (globalThis.__rhFirstMark ? globalThis.__rhFirstMark() : null)).catch(() => null)
+    if (!mark) continue
+    const box = await (await frame.frameElement()).boundingBox()
+    await page.mouse.click(box.x + mark.x, box.y + mark.y)
+    await page.waitForTimeout(400)
+    const shown = await frame.evaluate(() => {
+      const c = document.querySelector('[data-rh-ui="card"]')
+      if (!c) return null
+      const cs = getComputedStyle(c)
+      return { text: c.textContent, background: cs.backgroundColor, visible: cs.visibility !== 'hidden' && cs.display !== 'none' }
+    })
+    state.card = { expected: mark, shown: shown?.text ?? null, background: shown?.background ?? null, visible: shown?.visible ?? false }
+    await page.screenshot({ path: join(out, 'card.png') })
+    break
+  }
 } catch (err) {
   state = { reader, units: {}, errors: [`runner: ${err.message}`], done: false }
   await page.screenshot({ path: join(out, 'page.png') }).catch(() => {})

@@ -8,7 +8,7 @@ Writes, under fixtures/dist/:
   sample/positions.json Readium position list (the navigator needs one)
 
 The chapter text is chosen so the probe tool (mark numbers) has a known
-answer, listed in fixtures/expected.json. Change both together.
+answer, listed in fixtures/expected/<tool>.json. Change them together.
 Standard library only.
 """
 import json
@@ -33,6 +33,12 @@ CHAPTERS = [
     ("ch2.xhtml", "Second Chapter", [
         "Page 2 lists 1,000,000 items.",
         "Nothing else here.",
+    ]),
+    ("ch3.xhtml", "Codes and Counts", [
+        "Door code 0451.",
+        "About 250000 people came on 12/11/2026.",
+        "Install version 1.2.3 now.",
+        "Open 9:00 to 7:05.",
     ]),
 ]
 

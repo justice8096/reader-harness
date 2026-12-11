@@ -1,5 +1,5 @@
 {
-  "total": 2,
+  "total": 3,
   "positions": [
     {
       "href": "OEBPS/ch1.xhtml",
@@ -18,7 +18,17 @@
       "locations": {
         "progression": 0,
         "position": 2,
-        "totalProgression": 0.5
+        "totalProgression": 0.3333333333333333
+      }
+    },
+    {
+      "href": "OEBPS/ch3.xhtml",
+      "type": "application/xhtml+xml",
+      "title": "Codes and Counts",
+      "locations": {
+        "progression": 0,
+        "position": 3,
+        "totalProgression": 0.6666666666666666
       }
     }
   ]

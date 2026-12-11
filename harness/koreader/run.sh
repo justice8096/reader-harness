@@ -6,7 +6,8 @@
 set -u
 MODE="${1:-test}"; shift || true
 RH_ROOT=/rh
-OUT=/out/koreader
+TOOL="${RH_TOOL:-number-readback}"
+OUT=/out/koreader/$TOOL
 BOOK="${RH_BOOK:-$RH_ROOT/fixtures/dist/sample.epub}"
 KO=/opt/koreader/usr/lib/koreader
 W=600; H=800
@@ -17,20 +18,20 @@ rm -rf "$HOME"; mkdir -p "$HOME/.config/koreader" "$OUT"
 # Mount the plugin into KOReader's own plugin folder.
 ln -sfn "$RH_ROOT/harness/koreader/rhprobe.koplugin" "$KO/plugins/rhprobe.koplugin"
 
-export RH_ROOT RH_OUT="$OUT"
+export RH_ROOT RH_OUT="$OUT" RH_TOOL="$TOOL"
 export EMULATE_READER_W=$W EMULATE_READER_H=$H EMULATE_READER_DPI=160
 export SDL_AUDIODRIVER=dummy
 
 case "$MODE" in
   test)
-    rm -f "$OUT"/result.json "$OUT"/page.png "$OUT"/*.diff.png
+    rm -f "$OUT"/result.json "$OUT"/*.png
     export RH_SELFTEST=1
     timeout 180 xvfb-run -a -s "-screen 0 ${W}x${H}x24" /opt/koreader/AppRun "$BOOK" >"$OUT/koreader.log" 2>&1
     echo "koreader exit code $?"
     if [ ! -f "$OUT/result.json" ]; then
       echo "no result.json; last log lines:"; tail -40 "$OUT/koreader.log"
     fi
-    exec python3 "$RH_ROOT/tools/check.py" --reader koreader --out "$OUT" "$@"
+    exec python3 "$RH_ROOT/tools/check.py" --reader koreader --tool "$TOOL" --out "$OUT" "$@"
     ;;
   dev)
     Xvfb :1 -screen 0 ${W}x${H}x24 >/dev/null 2>&1 &
