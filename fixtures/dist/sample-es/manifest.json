@@ -1,0 +1,55 @@
+{
+  "@context": "https://readium.org/webpub-manifest/context.jsonld",
+  "metadata": {
+    "@type": "http://schema.org/Book",
+    "conformsTo": "https://readium.org/webpub-manifest/profiles/epub",
+    "identifier": "urn:uuid:5b0c7f0e-3d1a-4e3c-9a55-2f6a3a1d0003",
+    "title": "Ejemplo del banco de pruebas",
+    "language": "es",
+    "modified": "2026-12-11T00:00:00Z",
+    "readingProgression": "ltr"
+  },
+  "links": [
+    {
+      "rel": "self",
+      "href": "manifest.json",
+      "type": "application/webpub+json"
+    },
+    {
+      "href": "positions.json",
+      "type": "application/vnd.readium.position-list+json"
+    }
+  ],
+  "readingOrder": [
+    {
+      "href": "OEBPS/ch1.xhtml",
+      "type": "application/xhtml+xml",
+      "title": "Los números en la página"
+    },
+    {
+      "href": "OEBPS/ch2.xhtml",
+      "type": "application/xhtml+xml",
+      "title": "Códigos y cuentas"
+    }
+  ],
+  "resources": [
+    {
+      "href": "OEBPS/style.css",
+      "type": "text/css"
+    },
+    {
+      "href": "OEBPS/nav.xhtml",
+      "type": "application/xhtml+xml"
+    }
+  ],
+  "toc": [
+    {
+      "href": "OEBPS/ch1.xhtml",
+      "title": "Los números en la página"
+    },
+    {
+      "href": "OEBPS/ch2.xhtml",
+      "title": "Códigos y cuentas"
+    }
+  ]
+}

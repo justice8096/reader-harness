@@ -67,7 +67,7 @@ def back(label, kind, original):
     # clock time with two-digit minutes: only when the original is a time
     if re.fullmatch(r"[0-9]{1,2}:[0-9]{2}", original) and not any(w in SEPS for w in words):
         h = original.split(":")[0]
-        hw = nr.integer(h).split()
+        hw = nr.integer(h, "en").split()
         return str(words_to_int(words[:len(hw)])) + ":" + str(words_to_int(words[len(hw):])).zfill(2)
     if "point" in words:
         i = words.index("point")

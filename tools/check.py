@@ -3,8 +3,8 @@
 compare its screenshots with the saved baselines.
 
 Usage:
-  check.py --reader foliate --tool number-readback --out out/foliate/number-readback
-           [--update-baselines] [--no-shots]
+  check.py --reader foliate --tool number-readback --book sample-fr
+           --out out/foliate/number-readback/sample-fr [--update-baselines] [--no-shots]
 
 Every reader writes the same result.json shape:
   { "reader": ..., "tool": ..., "units": { "<unit>": { "applied": [{"kind","text","label","suggestion"}],
@@ -28,17 +28,17 @@ import imgdiff  # noqa: E402
 WEB_READERS = {"foliate", "thorium"}  # these must prove the tap-to-read-back card works
 
 
-def expected_for(tool):
+def expected_for(tool, book):
     if os.environ.get("RH_EXPECTED"):
         path = Path(os.environ["RH_EXPECTED"])
     else:
         registry = json.loads((ROOT / "tools" / "tools.json").read_text(encoding="utf-8"))["tools"]
-        path = ROOT / registry[tool]["expected"]
+        path = ROOT / registry[tool]["expected"] / f"{book}.json"
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def check_result(reader, tool, out):
-    expected = expected_for(tool)
+def check_result(reader, tool, out, book="sample"):
+    expected = expected_for(tool, book)
     path = Path(out) / "result.json"
     if not path.exists():
         return [f"{reader}: no result.json in {out}"]
@@ -89,7 +89,8 @@ def check_result(reader, tool, out):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--reader", required=True)
-    ap.add_argument("--tool", default=os.environ.get("RH_TOOL", "probe-numbers"))
+    ap.add_argument("--tool", default=os.environ.get("RH_TOOL", "number-readback"))
+    ap.add_argument("--book", default=os.environ.get("RH_BOOK_ID", "sample"))
     ap.add_argument("--out", required=True)
     ap.add_argument("--update-baselines", action="store_true")
     ap.add_argument("--no-shots", action="store_true")
@@ -97,12 +98,12 @@ def main():
                     help="largest fraction of pixels allowed to differ (default 0.005, which is 5 in 1,000)")
     a = ap.parse_args()
 
-    problems = check_result(a.reader, a.tool, a.out)
+    problems = check_result(a.reader, a.tool, a.out, a.book)
     if not a.no_shots:
         for shot in sorted(Path(a.out).glob("*.png")):
             if shot.name.endswith(".diff.png"):
                 continue
-            base = ROOT / "baselines" / a.reader / a.tool / shot.name
+            base = ROOT / "baselines" / a.reader / a.tool / a.book / shot.name
             msg = imgdiff.compare(shot, base, a.tolerance, update=a.update_baselines)
             print(f"{a.reader}: screenshot {shot.name}: {msg['status']} {msg.get('detail', '')}".rstrip())
             if msg["status"] == "FAIL":
@@ -110,7 +111,7 @@ def main():
 
     for p in problems:
         print("FAIL", p)
-    print(f"{'PASS' if not problems else 'FAIL'} {a.reader} {a.tool}")
+    print(f"{'PASS' if not problems else 'FAIL'} {a.reader} {a.tool} {a.book}")
     sys.exit(1 if problems else 0)
 
 

@@ -1,8 +1,8 @@
 #!/bin/bash
 # reader-harness command line.
 #   ./rh build                          build the three images
-#   ./rh test [READER|all] [--tool TOOL] [--update-baselines]
-#                                       (all tools unless --tool is given)
+#   ./rh test [READER|all] [--tool TOOL] [--book BOOK] [--update-baselines]
+#                                       (all tools and their books unless given)
 #   ./rh dev READER [--tool TOOL]       interactive view; prints the address to open
 #   ./rh conformance                    check each tool's three ports agree
 #   ./rh selftest                       check the checker rejects wrong answers
@@ -66,21 +66,23 @@ all_tools() {
 }
 
 run_test() {
-  local reader="$1" tool="$2"; shift 2
+  local reader="$1" tool="$2" book="$3"; shift 3
   local svc; svc=$(service_for "$reader") || exit 2
   if [ "$svc" = web ]; then
-    docker compose run --rm -T -e RH_TOOL="$tool" "$svc" test "$reader" "$@"
+    docker compose run --rm -T -e RH_TOOL="$tool" -e RH_BOOK_ID="$book" "$svc" test "$reader" "$@"
   else
-    docker compose run --rm -T -e RH_TOOL="$tool" "$svc" test "$@"
+    docker compose run --rm -T -e RH_TOOL="$tool" -e RH_BOOK_ID="$book" "$svc" test "$@"
   fi
 }
 
 # split --tool X out of the remaining arguments
 TOOLS=""
+BOOKS=""
 ARGS=()
 while [ $# -gt 0 ]; do
   case "$1" in
     --tool) TOOLS="${2:?--tool needs a name}"; shift 2 ;;
+    --book) BOOKS="${2:?--book needs a name}"; shift 2 ;;
     *) ARGS+=("$1"); shift ;;
   esac
 done
@@ -102,12 +104,15 @@ case "$CMD" in
     if [ "$target" = all ]; then
       docker compose run --rm -T web conformance || failed+=(conformance)
     fi
-    for t in $TOOLS; do
-      for r in $readers; do
-        echo "=== $r / $t"
-        run_test "$r" "$t" "$@" || failed+=("$r/$t")
-      done
-    done
+    # every tool x book x reader the registry lists (a PDF is not run in
+    # readers that cannot open one)
+    rlist=$(echo $readers | tr ' ' ',')
+    while read -r t b r; do
+      [ -n "$t" ] || continue
+      if [ -n "$BOOKS" ] && [ "$b" != "$BOOKS" ]; then continue; fi
+      echo "=== $r / $t / $b"
+      run_test "$r" "$t" "$b" "$@" </dev/null || failed+=("$r/$t/$b")
+    done < <(python3 tools/book-info.py --matrix $TOOLS "readers=$rlist")
     if [ ${#failed[@]} -eq 0 ]; then echo "ALL PASS"; else echo "FAILED: ${failed[*]}"; exit 1; fi
     ;;
   pin)
@@ -118,10 +123,11 @@ case "$CMD" in
     echo "Open this address when the reader has started:"
     echo "  $(dev_url "$reader")"
     tool="${TOOLS:-number-readback}"
+    book="${BOOKS:-sample}"
     if [ "$svc" = web ]; then
-      docker compose run --rm --service-ports -e RH_TOOL="$tool" "$svc" dev "$reader"
+      docker compose run --rm --service-ports -e RH_TOOL="$tool" -e RH_BOOK_ID="$book" "$svc" dev "$reader"
     else
-      docker compose run --rm --service-ports -e RH_TOOL="$tool" "$svc" dev
+      docker compose run --rm --service-ports -e RH_TOOL="$tool" -e RH_BOOK_ID="$book" "$svc" dev
     fi
     ;;
   *)

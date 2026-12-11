@@ -3,7 +3,8 @@
 
 Tools are listed in tools/tools.json. Each case item is a list in this
 order: start, end, text, kind, label, suggestion. A case may give only the
-first few fields; only those are compared. A missing runtime is reported
+first few fields; only those are compared. A case may set "lang" (the
+document language tag) for tools that read numbers in several languages. A missing runtime is reported
 as SKIP, not as a pass. Exit code 1 on any failure.
 
 Usage: conformance.py [TOOL ...]   (default: all tools)
@@ -24,20 +25,20 @@ def row(item):
     return [item.get(f) if f in item else None for f in FIELDS]
 
 
-def run_py(spec, text):
+def run_py(spec, text, lang="en"):
     sys.path.insert(0, str(ROOT / spec["py"][0]))
     mod = importlib.import_module(spec["py"][1])
-    r = mod.annotate(text)
+    r = mod.annotate(text, "unit", lang) if lang != "en" else mod.annotate(text)
     return [row(i) for i in r["items"]], r["unit"]["length"]
 
 
-def run_js(spec, text):
+def run_js(spec, text, lang="en"):
     node = shutil.which("node")
     if not node:
         return None
     script = (
         "import { annotate } from " + json.dumps((ROOT / spec["js"]).as_uri()) + ";"
-        "let t='';process.stdin.on('data',d=>t+=d).on('end',()=>{const r=annotate(t);"
+        "let t='';process.stdin.on('data',d=>t+=d).on('end',()=>{const r=annotate(t,'unit'," + json.dumps(lang) + ");"
         "console.log(JSON.stringify([r.items.map(({_u16,...i})=>i),r.unit.length]))})"
     )
     out = subprocess.run([node, "--input-type=module", "-e", script], input=text,
@@ -46,11 +47,11 @@ def run_js(spec, text):
     return [row(i) for i in items], length
 
 
-def run_lua(spec, text):
+def run_lua(spec, text, lang="en"):
     lua = shutil.which("luajit") or shutil.which("lua5.1") or shutil.which("lua")
     if not lua:
         return None
-    out = subprocess.run([lua, str(ROOT / "tools" / "lua_case.lua"), str(ROOT / spec["lua"][0]), spec["lua"][1]],
+    out = subprocess.run([lua, str(ROOT / "tools" / "lua_case.lua"), str(ROOT / spec["lua"][0]), spec["lua"][1], lang],
                          input=text, capture_output=True, text=True, encoding="utf-8", check=True).stdout
     items, length = [], None
     for line in out.splitlines():
@@ -86,7 +87,7 @@ def main():
             bad = 0
             for case in cases:
                 try:
-                    items, length = fn(spec, case["text"])
+                    items, length = fn(spec, case["text"], case.get("lang", "en"))
                 except subprocess.CalledProcessError as e:
                     items, length = [f"crashed: {(e.stderr or '').strip()[-200:]}"], None
                 if not compare(items, case["items"]) or length != len(case["text"]):

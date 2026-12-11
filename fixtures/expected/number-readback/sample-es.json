@@ -1,0 +1,85 @@
+{
+ "tool": "number-readback",
+ "book": "sample-es",
+ "lang": "es",
+ "note": "What each reader must show, in order. Written by tools/make-expected.py.",
+ "units": {
+  "ch1": {
+   "title": "Los números en la página",
+   "items": [
+    {
+     "text": "7:45",
+     "kind": "number",
+     "label": "siete cuarenta y cinco"
+    },
+    {
+     "text": "12",
+     "kind": "number",
+     "label": "doce"
+    },
+    {
+     "text": "4,096",
+     "kind": "number",
+     "label": "cuatro mil noventa y seis"
+    },
+    {
+     "text": "9:00",
+     "kind": "number",
+     "label": "nueve en punto"
+    },
+    {
+     "text": "3.14",
+     "kind": "number",
+     "label": "tres punto uno cuatro"
+    },
+    {
+     "text": "22/7",
+     "kind": "number",
+     "label": "veintidós barra siete"
+    }
+   ]
+  },
+  "ch2": {
+   "title": "Códigos y cuentas",
+   "items": [
+    {
+     "text": "0451",
+     "kind": "code",
+     "label": "cero cuatro cinco uno"
+    },
+    {
+     "text": "250000",
+     "kind": "number",
+     "label": "doscientos cincuenta mil",
+     "suggestion": "250 000"
+    },
+    {
+     "text": "12/11/2026",
+     "kind": "number",
+     "label": "doce barra once barra dos mil veintiséis"
+    },
+    {
+     "text": "21000",
+     "kind": "number",
+     "label": "veintiún mil",
+     "suggestion": "21 000"
+    },
+    {
+     "text": "1,000,000",
+     "kind": "number",
+     "label": "un millón"
+    },
+    {
+     "text": "1.2.3",
+     "kind": "number",
+     "label": "uno punto dos punto tres"
+    },
+    {
+     "text": "1:05",
+     "kind": "number",
+     "label": "una cero cinco"
+    }
+   ]
+  }
+ }
+}

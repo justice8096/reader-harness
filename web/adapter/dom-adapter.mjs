@@ -7,8 +7,10 @@ const SKIP = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE'])
 const UI_ATTR = 'data-rh-ui' // our own elements; never part of the book text
 
 const STYLE_ID = 'rh-highlight-style'
-const DEFAULT_CSS = `
+const HIGHLIGHT_CSS = `
 ::highlight(rh-number), ::highlight(rh-code) { background-color: #ffe08a; color: #000; text-decoration: underline 2px #1f6f5c; }
+`
+export const CARD_CSS = `
 [data-rh-ui="card"] {
   /* !important: reader stylesheets such as Readium CSS restyle every element in the book */
   position: absolute !important; z-index: 2147483647 !important; max-width: 22em !important;
@@ -21,9 +23,12 @@ const DEFAULT_CSS = `
 [data-rh-ui="card"] .rh-label { display: block !important; font-weight: 600 !important; color: #1b1b1b !important; }
 [data-rh-ui="card"] .rh-suggestion { display: block !important; margin-top: 0.3em !important; color: #1b1b1b !important; }
 `
+const DEFAULT_CSS = HIGHLIGHT_CSS + CARD_CSS
 
 // Text of the document body in DOM order, plus where each text node starts.
-export function unitText(doc) {
+// startAfter: ignore text before this node (used when a reader leaves stale
+// copies of a text layer in the page).
+export function unitText(doc, startAfter = null) {
   const nodes = []
   let text = ''
   const walker = doc.createTreeWalker(doc.body || doc.documentElement, NodeFilter.SHOW_TEXT, {
@@ -35,6 +40,7 @@ export function unitText(doc) {
     },
   })
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    if (startAfter && !(startAfter.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING)) continue
     nodes.push({ node: n, start: text.length })
     text += n.data
   }
@@ -60,11 +66,20 @@ function ensureStyle(doc, css) {
   ;(doc.head || doc.documentElement).appendChild(style)
 }
 
+// The language of a rendered document: <html lang>, then xml:lang, then
+// the reader's own setting, then English.
+export function docLang(doc, fallback = 'en') {
+  const el = doc.documentElement
+  return el?.getAttribute('lang') || el?.getAttributeNS?.('http://www.w3.org/XML/1998/namespace', 'lang')
+    || el?.getAttribute('xml:lang') || fallback
+}
+
 // Run `tool.annotate` on a document and draw its items.
 // Returns a record the harness checks: what the tool said and what was drawn.
-export function runOnDocument(doc, unitId, tool, { css = DEFAULT_CSS } = {}) {
-  const { text, nodes } = unitText(doc)
-  const result = tool.annotate(text, unitId)
+export function runOnDocument(doc, unitId, tool, { css = DEFAULT_CSS, lang, startAfter = null } = {}) {
+  const { text, nodes } = unitText(doc, startAfter)
+  const language = lang || docLang(doc)
+  const result = tool.annotate(text, unitId, language)
   const win = doc.defaultView
   const applied = []
   const errors = []
@@ -96,6 +111,7 @@ export function runOnDocument(doc, unitId, tool, { css = DEFAULT_CSS } = {}) {
   }
   return {
     unit: unitId,
+    lang: result.lang || language,
     length: result.unit.length,
     tool: result.tool,
     items: result.items.map(({ _u16, ...rest }) => rest),
