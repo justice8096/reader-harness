@@ -16,13 +16,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Fixtures are up to date
-        run: python3 tools/check-fixtures.py
+      - name: Fixtures and samples are up to date
+        run: |
+          python3 tools/check-fixtures.py
+          python3 tools/build-samples.py --check
 
       - name: Build images
         run: ./rh build
 
-      - name: Run all harnesses
+      - name: number-readback round trip and cross-language tests
+        run: |
+          python3 leaves/number-readback/tests/roundtrip.py
+          docker compose run --rm -T --entrypoint python3 web leaves/number-readback/tests/differential.py
+
+      - name: Run all tools in all harnesses
         run: ./rh test
 
       - name: Checker rejects wrong answers

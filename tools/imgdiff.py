@@ -12,9 +12,23 @@ from PIL import Image, ImageChops
 CHANNEL_DELTA = 24
 
 
+BLACK_LIMIT = 0.30  # no harness page has a black background
+
+
+def black_fraction(path):
+    """Fraction of pixels that are pure or near black. A large value means
+    a window that has not drawn yet, or an overlay over a black backdrop."""
+    img = Image.open(path).convert("L")
+    hist = img.histogram()
+    return sum(hist[:16]) / (img.size[0] * img.size[1])
+
+
 def compare(shot, baseline, tolerance, update=False):
     shot, baseline = Path(shot), Path(baseline)
     if update or not baseline.exists():
+        if black_fraction(shot) > BLACK_LIMIT:
+            return {"status": "FAIL", "detail": "refusing to save this as a baseline: it is mostly black, "
+                                                "so the reader probably had not finished drawing"}
         baseline.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(shot, baseline)
         return {"status": "UPDATED" if update else "NEW", "detail": f"baseline saved to {baseline}"}
@@ -43,3 +57,12 @@ def describe(frac):
     if per_thousand < 1:
         return "fewer than 1 in 1,000 pixels"
     return f"about {round(per_thousand):,} in 1,000 pixels"
+
+
+if __name__ == "__main__":
+    # imgdiff.py --mostly-black FILE: exit 0 if FILE is mostly black, else 1
+    import sys
+    if len(sys.argv) == 3 and sys.argv[1] == "--mostly-black":
+        sys.exit(0 if black_fraction(sys.argv[2]) > BLACK_LIMIT else 1)
+    print("usage: imgdiff.py --mostly-black FILE")
+    sys.exit(2)

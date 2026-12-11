@@ -1,6 +1,6 @@
 # number-readback
 
-A small reading-support tool. For every number on a page it gives a **read-back**: the number in words, so you can check it against what you see. Long numbers with no separators also get the same digits in groups of three.
+A small reading-support tool. For every number on a page it gives a **read-back**. That is the number in words, so you can check it against what you see. Long numbers with no separators also get the same digits in groups of three.
 
 | On the page | Read-back | In groups |
 |---|---|---|
