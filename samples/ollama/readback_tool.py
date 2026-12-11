@@ -32,19 +32,23 @@ TOOLS = [{
     "type": "function",
     "function": {
         "name": "number_readback",
-        "description": "Read back every number in a text: each number in English words, "
+        "description": "Read back every number in a text: each number in words, "
                        "and long numbers also in groups of three digits. Use it for any question about numbers in a text.",
         "parameters": {
             "type": "object",
-            "properties": {"text": {"type": "string", "description": "The text that contains the numbers."}},
+            "properties": {
+                "text": {"type": "string", "description": "The text that contains the numbers."},
+                "lang": {"type": "string", "enum": ["en", "fr", "es", "es-ES"],
+                         "description": "Language of the text: en, fr, es (Panama style) or es-ES. Default en."},
+            },
             "required": ["text"],
         },
     },
 }]
 
 
-def number_readback_tool(text):
-    items = number_readback.annotate(text)["items"]
+def number_readback_tool(text, lang="en"):
+    items = number_readback.annotate(text, "unit", lang or "en")["items"]
     return [{k: it[k] for k in ("text", "label", "suggestion") if k in it} for it in items]
 
 
@@ -79,7 +83,7 @@ def main():
             args = fn.get("arguments") or {}
             if isinstance(args, str):
                 args = json.loads(args)
-            result = number_readback_tool(args.get("text", "")) if fn["name"] == "number_readback" else {"error": "unknown tool"}
+            result = number_readback_tool(args.get("text", ""), args.get("lang", "en")) if fn["name"] == "number_readback" else {"error": "unknown tool"}
             called = True
             if isinstance(result, list):
                 exact.extend(result)

@@ -25,7 +25,24 @@ The tool reads what is written. It does not guess what a number means.
 6. A part that starts with zero is read digit by digit, so a zero is never dropped. `01:10` reads as "zero one colon ten".
 7. Five or more digits with no separators also get a grouped form, like `250 000`. Codes are grouped from the left, like `001 234 5`.
 
-## The same tool in three languages
+## French and Spanish
+
+The tool reads English, French and Spanish. Each reader passes the book's own language. Outside a reader you pass it yourself.
+
+| Language tag | Decimal mark | Thousands mark | Example | Read-back |
+|---|---|---|---|---|
+| `en` (default) | point | comma | 4,096 | four thousand ninety-six |
+| `fr` | comma | space | 4 096 | quatre-mille-quatre-vingt-seize |
+| `es`, `es-PA`, `es-MX`, `es-419` | point (Panama style) | comma | 1,000 | mil |
+| `es-ES` | comma | point or space | 3,14 | tres coma uno cuatro |
+
+French times are written `7h45` and read "sept heures quarante-cinq". French uses the 1990 spelling, with hyphens between every part: "vingt-et-un", "deux-mille-vingt-six".
+
+Spanish shortens "uno" before "mil" and "millón": "veintiún mil", "un millón".
+
+Any other language tag uses English.
+
+## The same tool in three programming languages
 
 | Language | File | Used by |
 |---|---|---|
@@ -37,7 +54,8 @@ All three give the same result for every case in `cases.json`. They are checked 
 
 - `cases.json`: hand-checked examples, including every edge case found so far.
 - `tests/roundtrip.py`: turns each read-back back into digits and checks nothing was lost, for 20,000 random numbers.
-- `tests/differential.py`: runs 5,000 random numbers through all three languages and checks that they agree.
+- `tests/differential.py`: runs 3,000 random numbers per text language (English, French, Spanish, Spanish for Spain) through all three versions and checks that they agree.
+- `tests/oracle.py`: checks French and Spanish whole numbers against the num2words library, 46,402 numbers. It needs `pip install num2words`.
 
 Run them from the repo folder:
 
@@ -45,6 +63,7 @@ Run them from the repo folder:
 python3 tools/conformance.py number-readback
 python3 leaves/number-readback/tests/roundtrip.py
 python3 leaves/number-readback/tests/differential.py
+python3 leaves/number-readback/tests/oracle.py
 ```
 
 ## How each reader shows it
@@ -53,12 +72,14 @@ python3 leaves/number-readback/tests/differential.py
 - **KOReader**: numbers are highlighted. Tap one to see the read-back in a note.
 - **calibre**: the read-back is shown in small text above each number.
 
+PDF files work in foliate-js and KOReader, when the PDF has a text layer.
+
 ## Using it outside a reader
 
 See `samples/` in the repo folder for Python, n8n, Ollama and Codex.
 
 ## Limits
 
-- English only for now. French needs its own rules, because numbers from 60 to 99 are said in an unusual way (soixante-dix, quatre-vingts). That makes a read-back even more useful there.
+- English, French and Spanish only.
 - Negative signs, currency symbols and percent signs are left out of the read-back. The number itself is still read.
 - Numbers longer than 15 digits are read digit by digit.

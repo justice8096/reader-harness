@@ -14,19 +14,23 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - name: Fixtures and samples are up to date
+      - name: Fixtures, answer keys and samples are up to date
         run: |
           python3 tools/check-fixtures.py
+          python3 tools/make-expected.py --check
           python3 tools/build-samples.py --check
 
       - name: Build images
         run: ./rh build
 
-      - name: number-readback round trip and cross-language tests
+      - name: number-readback round trip, oracle and cross-language tests
         run: |
           python3 leaves/number-readback/tests/roundtrip.py
+          python3 -m venv /tmp/oracle-venv
+          /tmp/oracle-venv/bin/pip install --no-cache-dir num2words==0.5.14
+          /tmp/oracle-venv/bin/python leaves/number-readback/tests/oracle.py
           docker compose run --rm -T --entrypoint python3 web leaves/number-readback/tests/differential.py
 
       - name: Run all tools in all harnesses
@@ -37,7 +41,7 @@ jobs:
 
       - name: Keep results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: reader-harness-out
           path: out/
