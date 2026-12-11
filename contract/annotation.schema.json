@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/justice8096/reader-harness/contract/annotation.schema.json",
+  "title": "Reader harness annotation result",
+  "description": "What every tool returns for one text unit. Offsets count Unicode code points (not bytes, not UTF-16 units) in the unit's text. A tool never edits the book; the reader adapter decides how to show each item.",
+  "type": "object",
+  "required": ["schema", "tool", "unit", "items"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "rh-annotation/1" },
+    "tool": {
+      "type": "object",
+      "required": ["id", "version"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$" },
+        "version": { "type": "string" }
+      }
+    },
+    "unit": {
+      "type": "object",
+      "required": ["id", "length"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "description": "Chapter href, page number or other id the adapter chose." },
+        "length": { "type": "integer", "minimum": 0, "description": "Length of the unit text in code points, so a consumer can detect a text mismatch." }
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["start", "end", "kind"],
+        "additionalProperties": false,
+        "properties": {
+          "start": { "type": "integer", "minimum": 0 },
+          "end": { "type": "integer", "minimum": 1, "description": "Exclusive." },
+          "kind": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,31}$" },
+          "text": { "type": "string", "description": "The covered text, for checking. Optional." },
+          "label": { "type": "string", "maxLength": 200 },
+          "suggestion": { "type": "string", "maxLength": 2000 },
+          "severity": { "enum": ["info", "hint", "warning"] }
+        }
+      }
+    }
+  }
+}

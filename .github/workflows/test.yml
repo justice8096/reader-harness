@@ -1,0 +1,36 @@
+name: reader harness tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fixtures are up to date
+        run: |
+          python3 fixtures/build.py
+          git diff --exit-code -- fixtures/dist
+
+      - name: Build images
+        run: ./rh build
+
+      - name: Run all harnesses
+        run: ./rh test
+
+      - name: Keep results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reader-harness-out
+          path: out/
+          retention-days: 14

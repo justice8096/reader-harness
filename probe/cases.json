@@ -1,0 +1,13 @@
+{
+  "description": "Conformance cases for every port of the probe-numbers tool. Offsets are Unicode code points.",
+  "cases": [
+    { "name": "time and integer", "text": "at 7:45 from 12.", "items": [[3, 7, "7:45"], [13, 15, "12"]] },
+    { "name": "thousands separator", "text": "code 4,096 ok", "items": [[5, 10, "4,096"]] },
+    { "name": "non-ASCII before a number", "text": "café 9", "items": [[5, 6, "9"]] },
+    { "name": "two non-ASCII letters", "text": "naïve é 3.14", "items": [[8, 12, "3.14"]] },
+    { "name": "fraction splits", "text": "22/7", "items": [[0, 2, "22"], [3, 4, "7"]] },
+    { "name": "trailing separator not included", "text": "1,000,000, then 5.", "items": [[0, 9, "1,000,000"], [16, 17, "5"]] },
+    { "name": "no numbers", "text": "Nothing else here.", "items": [] },
+    { "name": "empty", "text": "", "items": [] }
+  ]
+}

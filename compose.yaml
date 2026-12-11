@@ -1,0 +1,43 @@
+# reader-harness services. Use the ./rh script rather than calling these directly.
+x-common: &common
+  volumes:
+    - .:/rh
+    - ./out:/out
+  init: true
+
+services:
+  web:
+    <<: *common
+    build: harness/web
+    image: reader-harness/web:dev
+    volumes:
+      - .:/rh
+      - ./out:/out
+      # keep node_modules inside Docker volumes, not in the working tree
+      - rh-node-root:/rh/node_modules
+      - rh-node-foliate:/rh/harness/foliate/node_modules
+      - rh-node-thorium:/rh/harness/thorium/node_modules
+    ports:
+      - "8701:8701"
+      - "8702:8702"
+    ipc: host
+
+  koreader:
+    <<: *common
+    build: harness/koreader
+    image: reader-harness/koreader:dev
+    ports:
+      - "8703:8703"
+
+  calibre:
+    <<: *common
+    build: harness/calibre
+    image: reader-harness/calibre:dev
+    ports:
+      - "8704:8704"
+    shm_size: 1gb
+
+volumes:
+  rh-node-root:
+  rh-node-foliate:
+  rh-node-thorium:

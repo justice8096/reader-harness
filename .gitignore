@@ -1,0 +1,6 @@
+node_modules/
+harness/*/dist/
+harness/thorium/public/
+out/
+.sync/
+*.diff.png

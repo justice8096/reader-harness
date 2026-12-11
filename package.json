@@ -1,0 +1,14 @@
+{
+  "name": "reader-harness",
+  "private": true,
+  "type": "module",
+  "description": "Development and test harnesses for reading-support tools inside KOReader, Thorium Web, foliate-js and Calibre.",
+  "license": "MIT",
+  "scripts": {
+    "conformance": "python3 tools/conformance.py",
+    "fixtures": "python3 fixtures/build.py"
+  },
+  "devDependencies": {
+    "playwright": "1.66.0"
+  }
+}

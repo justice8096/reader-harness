@@ -1,0 +1,36 @@
+{
+  "name": "reader-harness-thorium",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare-public": "node prepare-public.mjs",
+    "dev": "node prepare-public.mjs && vite --host 0.0.0.0 --port 8702 --strictPort",
+    "build": "node prepare-public.mjs && vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 8702 --strictPort"
+  },
+  "dependencies": {
+    "@edrlab/thorium-web": "1.7.0",
+    "@readium/css": "^2.0.5",
+    "@readium/navigator": "^2.11.1",
+    "@readium/navigator-html-injectables": "^2.8.4",
+    "@readium/shared": "^2.6.0",
+    "@reduxjs/toolkit": "^2.11.2",
+    "i18next": "^25.8.13",
+    "i18next-browser-languagedetector": "^8.2.1",
+    "i18next-http-backend": "^3.0.2",
+    "motion": "^12.34.3",
+    "react": "^19.2.4",
+    "react-aria": "^3.49.0",
+    "react-aria-components": "^1.18.0",
+    "react-dom": "^19.2.4",
+    "react-i18next": "^16.5.4",
+    "react-modal-sheet": "5.2.1",
+    "react-redux": "^9.2.0",
+    "react-resizable-panels": "^4.12.3",
+    "react-stately": "^3.47.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "5.1.0",
+    "vite": "7.1.12"
+  }
+}

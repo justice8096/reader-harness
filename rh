@@ -1,0 +1,62 @@
+#!/bin/bash
+# reader-harness command line.
+#   ./rh build                          build the three images
+#   ./rh test [READER|all] [--update-baselines]
+#   ./rh dev READER                     interactive view, see ports below
+#   ./rh conformance                    check the probe ports agree
+# READER is one of: foliate thorium koreader calibre
+# Dev ports: foliate 8701, thorium 8702, koreader 8703 (noVNC), calibre 8704 (noVNC)
+set -u
+cd "$(dirname "$0")"
+CMD="${1:-help}"; shift || true
+
+service_for() {
+  case "$1" in
+    foliate|thorium) echo web ;;
+    koreader) echo koreader ;;
+    calibre) echo calibre ;;
+    *) echo "unknown reader: $1" >&2; exit 2 ;;
+  esac
+}
+
+run_test() {
+  local reader="$1"; shift
+  local svc; svc=$(service_for "$reader") || exit 2
+  if [ "$svc" = web ]; then
+    docker compose run --rm -T "$svc" test "$reader" "$@"
+  else
+    docker compose run --rm -T "$svc" test "$@"
+  fi
+}
+
+case "$CMD" in
+  build)
+    docker compose build "$@" ;;
+  conformance)
+    docker compose run --rm -T web conformance ;;
+  test)
+    target="${1:-all}"; [ $# -gt 0 ] && shift
+    if [ "$target" = all ]; then
+      failed=()
+      docker compose run --rm -T web conformance || failed+=(conformance)
+      for r in foliate thorium koreader calibre; do
+        echo "=== $r"
+        run_test "$r" "$@" || failed+=("$r")
+      done
+      if [ ${#failed[@]} -eq 0 ]; then echo "ALL PASS"; else echo "FAILED: ${failed[*]}"; exit 1; fi
+    else
+      run_test "$target" "$@"
+    fi
+    ;;
+  dev)
+    reader="${1:?usage: ./rh dev READER}"
+    svc=$(service_for "$reader") || exit 2
+    if [ "$svc" = web ]; then
+      docker compose run --rm --service-ports "$svc" dev "$reader"
+    else
+      docker compose run --rm --service-ports "$svc" dev
+    fi
+    ;;
+  *)
+    sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//' ;;
+esac
