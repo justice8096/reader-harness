@@ -30,6 +30,9 @@ CSS_NAME = "rh-probe.css"
 CSS = """.rh-number, .rh-code { background-color: #ffe08a; color: #000; text-decoration: underline; }
 /* read-back words above each number: large enough to read, in a plain sans-serif */
 ruby.rh-readback rt { font-family: Verdana, Arial, sans-serif; font-size: 0.85em; color: #1f4f45; letter-spacing: 0.02em; }
+/* keep the highlight the width of the digits, centred under the words */
+ruby.rh-readback { ruby-align: center; margin: 0 0.2em; }
+ruby.rh-readback > span { display: inline-block; line-height: 1.3; padding: 0 0.1em; }
 /* room for the words above, so lines do not crowd each other */
 p:has(ruby.rh-readback), li:has(ruby.rh-readback) { line-height: 2.6; }
 """
