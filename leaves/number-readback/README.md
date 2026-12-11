@@ -55,6 +55,7 @@ All three give the same result for every case in `cases.json`. They are checked 
 - `cases.json`: hand-checked examples, including every edge case found so far.
 - `tests/roundtrip.py`: turns each read-back back into digits and checks nothing was lost, for 20,000 random numbers.
 - `tests/differential.py`: runs 3,000 random numbers per text language (English, French, Spanish, Spanish for Spain) through all three versions and checks that they agree.
+- `tests/speed.py`: gives each version hostile pages of about 40,000 characters (thousands of numbers, long runs of spaces and separators) and fails if any page takes over 1 second.
 - `tests/oracle.py`: checks French and Spanish whole numbers against the num2words library, 46,402 numbers. It needs `pip install num2words`.
 
 Run them from the repo folder:
@@ -64,6 +65,7 @@ python3 tools/conformance.py number-readback
 python3 leaves/number-readback/tests/roundtrip.py
 python3 leaves/number-readback/tests/differential.py
 python3 leaves/number-readback/tests/oracle.py
+python3 leaves/number-readback/tests/speed.py
 ```
 
 ## How each reader shows it

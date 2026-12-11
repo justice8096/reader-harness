@@ -25,13 +25,14 @@ jobs:
       - name: Build images
         run: ./rh build
 
-      - name: number-readback round trip, oracle and cross-language tests
+      - name: number-readback round trip, oracle, cross-language and speed tests
         run: |
           python3 leaves/number-readback/tests/roundtrip.py
           python3 -m venv /tmp/oracle-venv
           /tmp/oracle-venv/bin/pip install --no-cache-dir num2words==0.5.14
           /tmp/oracle-venv/bin/python leaves/number-readback/tests/oracle.py
           docker compose run --rm -T --entrypoint python3 web leaves/number-readback/tests/differential.py
+          docker compose run --rm -T --entrypoint python3 web leaves/number-readback/tests/speed.py
 
       - name: Run all tools in all harnesses
         run: ./rh test

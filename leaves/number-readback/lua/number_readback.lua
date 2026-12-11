@@ -401,12 +401,17 @@ function M.annotate(text, unit_id, lang_tag)
     local cfg = LANGS[lang]
     local items = {}
     local i, len = 1, #text
+    -- code points before byte `seen`, kept as a running count so a page
+    -- with many numbers is not recounted from the start for each one
+    local seen, cps = 1, 0
     while i <= len do
         if is_digit(text:byte(i)) then
             local j = match_at(text, i, cfg)
             local s = text:sub(i, j)
             local kind, label, suggestion = M.read(s, lang)
-            local start = cp_count(text:sub(1, i - 1))
+            cps = cps + cp_count(text:sub(seen, i - 1))
+            seen = i
+            local start = cps
             items[#items + 1] = {
                 start = start, ["end"] = start + cp_count(s),
                 kind = kind, text = s, label = label, suggestion = suggestion,
