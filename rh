@@ -94,7 +94,8 @@ case "$CMD" in
   selftest)
     docker compose run --rm -T --entrypoint python3 web tools/checker-selftest.py ;;
   test)
-    target="${1:-all}"; [ $# -gt 0 ] && shift
+    target=all
+    if [ $# -gt 0 ] && [ "${1#-}" = "$1" ]; then target="$1"; shift; fi
     [ -n "$TOOLS" ] || TOOLS=$(all_tools)
     readers="$target"; [ "$target" = all ] && readers="foliate thorium koreader calibre"
     failed=()
