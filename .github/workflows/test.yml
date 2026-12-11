@@ -17,9 +17,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Fixtures are up to date
-        run: |
-          python3 fixtures/build.py
-          git diff --exit-code -- fixtures/dist
+        run: python3 tools/check-fixtures.py
 
       - name: Build images
         run: ./rh build
