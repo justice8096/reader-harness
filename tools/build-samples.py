@@ -36,6 +36,7 @@ def code_node_js():
 
 def workflow():
     return {
+        "id": "rhNumReadback001",
         "name": "Number read-back (reader-harness sample)",
         "nodes": [
             {"parameters": {}, "id": "6f1e2a10-0000-4000-8000-000000000001", "name": "Start",

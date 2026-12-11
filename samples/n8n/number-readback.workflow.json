@@ -1,4 +1,5 @@
 {
+  "id": "rhNumReadback001",
   "name": "Number read-back (reader-harness sample)",
   "nodes": [
     {
