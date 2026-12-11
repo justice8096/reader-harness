@@ -314,6 +314,9 @@ function RHProbe:onReaderReady()
             local first = self:units()[1]
             if first then self.ui:handleEvent(Event:new("GotoXPointer", first.xp, first.xp)) end
         else
+            -- one page per screen: in continuous scroll a tap can land on
+            -- the same page coordinates of two pages at once
+            self.ui:handleEvent(Event:new("SetScrollMode", false))
             self.ui:handleEvent(Event:new("GotoPage", 1))
         end
         UIManager:scheduleIn(1, function()

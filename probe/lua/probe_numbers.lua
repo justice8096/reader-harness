@@ -41,7 +41,7 @@ function M.find(text)
     return found
 end
 
-function M.annotate(text, unit_id)
+function M.annotate(text, unit_id, _lang) -- the probe is language-blind
     local items = {}
     for _, r in ipairs(M.find(text)) do
         local s = cp_before(text, r[1])

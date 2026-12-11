@@ -10,7 +10,7 @@ TOOL = {"id": "probe-numbers", "version": "0.1.0"}
 PATTERN = re.compile(r"[0-9]+(?:[.,:][0-9]+)*")
 
 
-def annotate(text, unit_id="unit"):
+def annotate(text, unit_id="unit", lang="en"):  # lang: accepted, the probe is language-blind
     items = [
         {"start": m.start(), "end": m.end(), "kind": "number", "text": m.group(0)}
         for m in PATTERN.finditer(text)

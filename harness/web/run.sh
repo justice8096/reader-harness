@@ -14,7 +14,13 @@ FILE=$(info file); MANIFEST=$(info manifest); UNITS=$(info units)
 
 deps() {
   [ -d node_modules/playwright ] || npm ci --no-audit --no-fund >/dev/null
-  [ -d "harness/$1/node_modules/vite" ] || (cd "harness/$1" && npm ci --no-audit --no-fund >/dev/null)
+  # reinstall when the lockfile changed since the last install
+  local want have
+  want=$(sha256sum "harness/$1/package-lock.json" | cut -d' ' -f1)
+  have=$(cat "harness/$1/node_modules/.rh-lock" 2>/dev/null || true)
+  if [ ! -d "harness/$1/node_modules/vite" ] || [ "$want" != "$have" ]; then
+    (cd "harness/$1" && npm ci --no-audit --no-fund >/dev/null) && echo "$want" >"harness/$1/node_modules/.rh-lock"
+  fi
 }
 
 case "$READER" in
