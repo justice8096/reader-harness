@@ -12,6 +12,9 @@
 | F-6 actions pinned by tag | CWE-829 | Accepted | A08 | LLM03 Supply Chain | SR-3 | A.5.21 | CC9.2 | T1195.001 |
 | F-7 private KOReader field | CWE-1104 (unmaintained interface use) | Accepted | A06 | n/a | SA-22 | A.8.28 | CC8.1 | n/a |
 | I-2 regex reviewed | CWE-1333 | Not vulnerable | n/a | n/a | SI-10 | A.8.28 | n/a | n/a |
+| F-8 read-back dropped digits | CWE-682, CWE-1287 | Fixed | A04 | LLM09 Misinformation | SI-10 | A.8.28 | PI1.2 | n/a |
+| F-9 baseline capture race | CWE-362 | Fixed | A04 | n/a | SI-10 | A.8.29 | CC8.1 | n/a |
+| F-10 capturing click listener | CWE-1021 (UI layer) | Accepted | A04 | n/a | SC-18 | A.8.28 | n/a | n/a |
 
 **EU AI Act Art. 25:** not applicable as a provider obligation. reader-harness contains no AI model; tools that use a local model will be audited when they are added.
 
@@ -19,6 +22,6 @@
 
 ## Aggregate
 
-- Mapped CWEs: 8
-- Fixed: 4. Accepted with reason: 3. Not vulnerable: 1.
+- Mapped CWEs: 12 (after the number-readback re-audit)
+- Fixed: 6. Accepted with reason: 4. Not vulnerable: 1.
 - No open Critical or High findings.

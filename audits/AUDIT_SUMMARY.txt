@@ -23,3 +23,14 @@ Test evidence (rogue, Docker):
 
 Overall: PASS
 Action Required: no - open low items listed in supply-chain-audit.md
+
+RE-AUDIT: number-readback (2026-12-11, branch feat/number-readback)
+-------------------------------------------------------------------
+1. SAST/DAST Scan:        PASS - 6 new findings (1 medium fixed: digit loss; 1 low fixed: capture race; 1 low accepted; 3 info)
+2. Supply Chain Audit:     PASS - no new dependencies; npm audit still 0
+3. CWE Mapping:           PASS - 12 CWEs mapped in total
+4. LLM Compliance:        85/100 - GOOD (was 82)
+5. Contribution Analysis:  10% Human / 90% AI for this change
+
+Content gates: dyslexia PASS, dyscalculia PASS (3 display fixes made during the check)
+Samples: Python run; n8n imported and run with the n8n CLI (3.5.6); Ollama run with gemma4:e4b and lfm3; Codex not run (Codex CLI not installed on aleytys)

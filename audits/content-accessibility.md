@@ -40,3 +40,38 @@ The instructional dimensions (CRA, number sense, manipulatives, multisensory, ma
 | Copy with read-back for numbers in columns | Fail: updating KOReader or calibre meant copying a 64-character hash | Pass: `./rh pin` downloads, hashes and writes it, and prints the hash in groups of 8 for comparison |
 
 **Result:** both gates pass.
+
+---
+
+# Re-check: number-readback (2026-12-11)
+
+**Content:** the read-back output itself (card, KOReader note, calibre text above numbers), `leaves/number-readback/README.md`, the updated main README, and the sample outputs.
+
+## Dyslexia check
+
+| Item | Result | Notes |
+|---|---|---|
+| Readability | Pass | Main README about grade 5 (Flesch-Kincaid estimate), tool README about grade 4; long sentences split |
+| Web card typography | Pass | 18 px sans-serif (Atkinson Hyperlegible, then Verdana, Arial), letter spacing 0.02 em, dark text on off-white, left aligned |
+| calibre read-back text | Pass after fix | Was 0.55 em (about 8 px, too small). Now 0.85 em sans-serif with taller lines |
+| Card stays readable inside readers | Pass after fix | Readium CSS made the card see-through. Colours are now set inline, and the test checks the card's background |
+| Picture of the result | Pass | README shows the KOReader note with alt text |
+
+## Dyscalculia check
+
+| Dimension | Result | Notes |
+|---|---|---|
+| 12 Number-to-word | Pass | This is what the tool does: every number gets words |
+| 13 Chunking | Pass | Five or more ungrouped digits also get groups of three |
+| 15 Cognitive processing | Pass | A permanent bypass, not a lesson: the read-back does the number work, the person only compares |
+| Accuracy | Pass | 0 of 60,000 random numbers lost or changed a digit; the three languages agree |
+
+**Adult number-handling items:**
+
+| Item | Result | Notes |
+|---|---|---|
+| No recalled or retyped numeric codes | Pass | Codes are read digit by digit and grouped, so they can be checked without holding them in memory |
+| Selection by name, not position | Pass | Tap the number itself; nothing asks you to pick "the item to the left" |
+| Copy with read-back for numbers in columns | Pass | The tool is a read-back. The Ollama sample also prints the tool's exact lines after the model's answer, so numbers are never checked against a model's paraphrase |
+
+**Result:** both gates pass.

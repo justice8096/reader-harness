@@ -63,3 +63,40 @@
 - `./rh test`: all four readers pass, screenshots pixel-identical over three consecutive runs.
 - `./rh selftest`: the checker fails all four readers when given a wrong answer key.
 - Fault injection: probe offsets shifted by one character in all three languages; all four harnesses reported FAIL with the exact misplaced text.
+
+---
+
+# Re-audit: number-readback (2026-12-11)
+
+**Scope:** `leaves/number-readback/` (Python, JavaScript, Lua), the read-back display code in `web/adapter/dom-adapter.mjs`, the KOReader and calibre adapter changes, `samples/`, and the new test tools.
+
+| Severity | Found | Fixed | Accepted |
+|---|---|---|---|
+| Critical | 0 | 0 | 0 |
+| High | 0 | 0 | 0 |
+| Medium | 1 | 1 | 0 |
+| Low | 2 | 1 | 1 |
+| Info | 3 | 0 | 3 |
+
+### F-8 (Medium, fixed): read-back silently dropped digits
+- **CWE-682** Incorrect calculation; **CWE-1287** Improper validation of specified type of input.
+- **Where:** early `read()` rules. `01:10` read as "one ten" and `040,717` as "forty thousand seven hundred seventeen": a leading zero vanished. For a tool people use to check numbers, a wrong read-back is a safety problem, not a cosmetic one.
+- **Found by:** the round-trip property test (`tests/roundtrip.py`), before any port was written.
+- **Fix:** a part that starts with zero is read digit by digit; times and thousands require no leading zero. Now 60,000 random numbers rebuild exactly (3 seeds), and all three languages agree on 10,000 more.
+
+### F-9 (Low, fixed): calibre screenshot capture could save a wrong baseline
+- **CWE-362** Race condition (timing of the first-run welcome page under load).
+- **Fix:** the capture is checked and retried up to 5 times; `check.py` refuses to save a mostly-black baseline.
+
+### F-10 (Low, accepted): read-back card uses a capturing click listener in the book document
+- It only acts when the click lands inside a marked number, and then stops that click. Other taps reach the reader unchanged. Accepted.
+
+### I-3 (Info): no injection path through labels
+- Labels are built only from digits and a fixed word list. The web card sets `textContent`; calibre writes labels through lxml (escaped); KOReader stores them as plain note text.
+
+### I-4 (Info): Ollama sample and model trust (OWASP LLM05, LLM09)
+- The tool is pure: it takes text and returns words, with no file, shell or network access, so a prompt-injected tool call can do nothing harmful.
+- A small model added its own "250,000" in a summary. The sample now prints the tool's exact read-backs after the model's answer, so numbers are checked against the tool, not the model.
+
+### I-5 (Info): n8n sample carries a generated copy of the code
+- `tools/build-samples.py --check` runs in CI so the copy cannot drift from the tested JavaScript port.

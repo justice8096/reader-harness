@@ -44,3 +44,12 @@ Level 1: scripted build (`./rh build`), provenance not signed. Level 2 would nee
 1. Pin GitHub Actions to commit SHAs (low; see SAST F-6).
 2. Pin apt package versions if bit-for-bit image rebuilds become important.
 3. Thorium Web declares `preinstall: npx only-allow pnpm`. npm 11 skips install scripts not on its allow list, so it does not run. If a future npm runs it, the install fails loudly; switch that harness to pnpm then.
+
+---
+
+# Re-audit: number-readback (2026-12-11)
+
+- No new runtime dependencies. The tool uses only each language's standard library.
+- New test-only use of the `n8nio/n8n:latest` image on rogue to run the n8n sample (n8n 3.5.6). It is not part of the harness images or CI. Pin it by digest if it becomes a CI step.
+- `npm audit`: unchanged, 0 vulnerabilities.
+- SBOMs unchanged (no dependency changes).
