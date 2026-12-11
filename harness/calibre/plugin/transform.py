@@ -28,7 +28,10 @@ XHTML = "http://www.w3.org/1999/xhtml"
 SKIP = {"script", "style", "noscript", "template"}
 CSS_NAME = "rh-probe.css"
 CSS = """.rh-number, .rh-code { background-color: #ffe08a; color: #000; text-decoration: underline; }
-ruby.rh-readback rt { font-family: Verdana, Arial, sans-serif; font-size: 0.55em; color: #1f4f45; letter-spacing: 0.02em; }
+/* read-back words above each number: large enough to read, in a plain sans-serif */
+ruby.rh-readback rt { font-family: Verdana, Arial, sans-serif; font-size: 0.85em; color: #1f4f45; letter-spacing: 0.02em; }
+/* room for the words above, so lines do not crowd each other */
+p:has(ruby.rh-readback), li:has(ruby.rh-readback) { line-height: 2.6; }
 """
 SUGGESTION_PREFIX = "In groups: "
 
