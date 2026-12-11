@@ -25,3 +25,9 @@
 - Mapped CWEs: 12 (after the number-readback re-audit)
 - Fixed: 6. Accepted with reason: 4. Not vulnerable: 1.
 - No open Critical or High findings.
+
+## Re-audit: French, Spanish and PDF (2026-12-11)
+
+| CWE | Where | Status | OWASP | NIST SSDF |
+|---|---|---|---|---|
+| CWE-407 Inefficient algorithmic complexity | Lua port: character offsets recounted from the start for each number | Fixed; guarded by tests/speed.py in CI | A04 Insecure Design | PW.7, PW.8 |
