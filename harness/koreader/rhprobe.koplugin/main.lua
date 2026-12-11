@@ -21,9 +21,16 @@ local logger = require("logger")
 local json = require("json")
 local _ = require("gettext")
 
+-- Find probe_numbers.lua: first in this plugin's own folder (a copy made
+-- when packaging for a device), then in the harness repo (RH_ROOT).
+local PLUGIN_DIR = (debug.getinfo(1, "S").source:match("^@(.*/)[^/]*$")) or "./"
 local RH_ROOT = os.getenv("RH_ROOT") or "/rh"
-package.path = RH_ROOT .. "/probe/lua/?.lua;" .. package.path
-local probe = require("probe_numbers")
+package.path = PLUGIN_DIR .. "?.lua;" .. RH_ROOT .. "/probe/lua/?.lua;" .. package.path
+local has_probe, probe = pcall(require, "probe_numbers")
+if not has_probe then
+    logger.err("rhprobe: probe_numbers.lua not found next to the plugin or under RH_ROOT")
+    probe = nil
+end
 
 local RHProbe = WidgetContainer:extend{
     name = "rhprobe",
@@ -31,6 +38,7 @@ local RHProbe = WidgetContainer:extend{
 }
 
 function RHProbe:init()
+    if not probe then return end -- nothing to offer without the tool
     self.ui.menu:registerToMainMenu(self)
 end
 
@@ -153,7 +161,7 @@ local function write_file(path, data)
 end
 
 function RHProbe:onReaderReady()
-    if os.getenv("RH_SELFTEST") ~= "1" then return end
+    if os.getenv("RH_SELFTEST") ~= "1" or not probe then return end
     local outdir = os.getenv("RH_OUT") or "/out/koreader"
     UIManager:scheduleIn(1, function()
         local ok, out = pcall(self.markAll, self)

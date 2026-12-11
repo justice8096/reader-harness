@@ -1,0 +1,25 @@
+POST-COMMIT AUDIT SUMMARY
+==========================
+Date: 2026-12-11
+Commit: initial release (see git log)
+Branch: main
+
+1. SAST/DAST Scan:        PASS - 9 findings (0 critical, 1 high fixed, 2 medium fixed, 4 low: 1 fixed and 3 accepted, 2 info)
+2. Supply Chain Audit:     PASS - SLSA Level 1, 0 npm vulnerabilities, binaries hash-pinned, 3 open low items
+3. CWE Mapping:           PASS - 8 CWEs mapped to 7 frameworks (EU AI Act and MITRE ATLAS not applicable)
+4. LLM Compliance:        82/100 - GOOD
+5. Contribution Analysis:  15% Human / 85% AI
+
+Content gates:
+   Dyslexia content check:     PASS after 3 fixes
+   Dyscalculia content check:  PASS after 3 fixes (adult number-handling items all pass)
+
+Test evidence (rogue, Docker):
+   ./rh test        ALL PASS, all 4 screenshots "no pixels changed" across repeated runs
+   ./rh selftest    8 of 8 wrong answer keys rejected
+   fault injection  offsets shifted by one in all 3 probe ports: all 4 harnesses FAIL
+   ./rh pin         KOReader round trip reproduced the pinned hash exactly
+   dev mode         KOReader (noVNC) and foliate-js answer on 127.0.0.1; blocked from the LAN by default
+
+Overall: PASS
+Action Required: no - open low items listed in supply-chain-audit.md

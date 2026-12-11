@@ -38,7 +38,7 @@ case "$MODE" in
     export DISPLAY=:1
     x11vnc -display :1 -forever -shared -nopw -quiet >/dev/null 2>&1 &
     websockify --web /usr/share/novnc 8703 localhost:5900 >/dev/null 2>&1 &
-    echo "KOReader dev view: http://<this host>:8703/vnc.html  (plugin menu: Tools > Mark numbers)"
+    echo "KOReader dev view is ready. The plugin is in the Tools menu: Mark numbers (reader harness)."
     # Restart KOReader whenever it exits, so plugin edits take effect on reopen.
     while true; do /opt/koreader/AppRun "$BOOK"; sleep 1; done
     ;;

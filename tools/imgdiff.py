@@ -33,5 +33,13 @@ def compare(shot, baseline, tolerance, update=False):
     if frac > tolerance:
         out = shot.with_suffix(".diff.png")
         Image.composite(Image.new("RGB", a.size, (255, 0, 255)), a, mask).save(out)
-        return {"status": "FAIL", "detail": f"{frac:.4%} of pixels differ (limit {tolerance:.2%}); see {out}"}
-    return {"status": "PASS", "detail": f"{frac:.4%} differ"}
+        return {"status": "FAIL", "detail": f"{describe(frac)} changed (limit {describe(tolerance)}); changed pixels are pink in {out.name}"}
+    return {"status": "PASS", "detail": "no pixels changed" if changed == 0 else f"{describe(frac)} changed"}
+
+
+def describe(frac):
+    """A pixel fraction in words, for example 'about 3 in 1,000 pixels'."""
+    per_thousand = frac * 1000
+    if per_thousand < 1:
+        return "fewer than 1 in 1,000 pixels"
+    return f"about {round(per_thousand):,} in 1,000 pixels"

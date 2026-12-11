@@ -27,6 +27,9 @@ jobs:
       - name: Run all harnesses
         run: ./rh test
 
+      - name: Checker rejects wrong answers
+        run: ./rh selftest
+
       - name: Keep results
         if: always()
         uses: actions/upload-artifact@v4

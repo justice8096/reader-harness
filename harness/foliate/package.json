@@ -1,5 +1,6 @@
 {
   "name": "reader-harness-foliate",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,6 +12,6 @@
     "foliate-js": "1.0.1"
   },
   "devDependencies": {
-    "vite": "7.1.12"
+    "vite": "7.3.8"
   }
 }

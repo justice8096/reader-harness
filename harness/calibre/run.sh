@@ -25,13 +25,26 @@ case "$MODE" in
     echo "plugin exit code $?"
     if [ -f "$OUT/annotated.epub" ]; then
       # Screenshot the annotated copy in the real E-book viewer.
-      xvfb-run -a -s "-screen 0 ${W}x${H}x24" bash -c "
-        ebook-viewer --full-screen --open-at=toc:'Numbers on the Page' '$OUT/annotated.epub' >>'$OUT/calibre.log' 2>&1 &
-        VPID=\$!
-        sleep \${RH_VIEWER_WAIT:-12}
-        import -window root '$OUT/page.png'
-        kill \$VPID 2>/dev/null; wait \$VPID 2>/dev/null
-      "
+      xvfb-run -a -s "-screen 0 ${W}x${H}x24" bash -c '
+        ebook-viewer --open-at=toc:"Numbers on the Page" "$0" >>"$1/calibre.log" 2>&1 &
+        VPID=$!
+        # wait for the viewer window, then make it fill the virtual screen
+        for _ in $(seq 1 60); do
+          WID=$(xdotool search --name "E-book viewer" 2>/dev/null | head -1)
+          [ -n "$WID" ] && break; sleep 0.5
+        done
+        if [ -n "$WID" ]; then
+          xdotool windowmove "$WID" 0 0 windowsize "$WID" "$2" "$3"
+          sleep 4
+          # first run shows a welcome page; a Shift press dismisses it without turning the page
+          xdotool windowactivate --sync "$WID" key shift 2>/dev/null || xdotool key shift
+        else
+          echo "viewer window not found" >>"$1/calibre.log"
+        fi
+        sleep "${RH_VIEWER_WAIT:-4}"
+        import -window root "$1/page.png"
+        kill $VPID 2>/dev/null; wait $VPID 2>/dev/null
+      ' "$OUT/annotated.epub" "$OUT" "$W" "$H"
     else
       tail -30 "$OUT/calibre.log"
     fi
@@ -43,7 +56,7 @@ case "$MODE" in
     export DISPLAY=:1
     x11vnc -display :1 -forever -shared -nopw -quiet >/dev/null 2>&1 &
     websockify --web /usr/share/novnc 8704 localhost:5900 >/dev/null 2>&1 &
-    echo "calibre dev view: http://<this host>:8704/vnc.html"
+    echo "calibre dev view is ready."
     echo "Edit the plugin, then close the viewer window: it reinstalls the plugin and reopens."
     while true; do
       calibre-customize -b "$RH_ROOT/harness/calibre/plugin" >/dev/null

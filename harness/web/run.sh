@@ -36,7 +36,7 @@ case "$MODE" in
     ;;
   dev)
     deps "$READER"
-    echo "$READER dev server: http://<this host>:$PORT/   (add ?walk=1 to visit every chapter)"
+    echo "$READER dev server is starting. Add ?walk=1 to the address to visit every chapter."
     cd "harness/$READER" && exec npm run dev
     ;;
   *) echo "usage: run.sh test|dev foliate|thorium, or run.sh conformance"; exit 2 ;;

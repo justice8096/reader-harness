@@ -13,6 +13,7 @@ match the expected list in order, and no errors were recorded.
 """
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -22,7 +23,8 @@ import imgdiff  # noqa: E402
 
 
 def check_result(reader, out):
-    expected = json.loads((ROOT / "fixtures" / "expected.json").read_text(encoding="utf-8"))
+    exp_path = Path(os.environ.get("RH_EXPECTED", ROOT / "fixtures" / "expected.json"))
+    expected = json.loads(exp_path.read_text(encoding="utf-8"))
     path = Path(out) / "result.json"
     if not path.exists():
         return [f"{reader}: no result.json in {out}"]
@@ -56,7 +58,7 @@ def main():
     ap.add_argument("--update-baselines", action="store_true")
     ap.add_argument("--no-shots", action="store_true")
     ap.add_argument("--tolerance", type=float, default=0.005,
-                    help="largest fraction of pixels allowed to differ (default 0.005)")
+                    help="largest fraction of pixels allowed to differ (default 0.005, which is 5 in 1,000)")
     a = ap.parse_args()
 
     problems = check_result(a.reader, a.out)

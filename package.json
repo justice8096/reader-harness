@@ -1,5 +1,6 @@
 {
   "name": "reader-harness",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "description": "Development and test harnesses for reading-support tools inside KOReader, Thorium Web, foliate-js and Calibre.",

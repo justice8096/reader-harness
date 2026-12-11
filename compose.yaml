@@ -1,4 +1,6 @@
 # reader-harness services. Use the ./rh script rather than calling these directly.
+# Dev ports listen on 127.0.0.1 only. Dev servers have no password, so set
+# RH_BIND to a private address (for example a Tailscale IP) only on a trusted network.
 x-common: &common
   volumes:
     - .:/rh
@@ -18,8 +20,8 @@ services:
       - rh-node-foliate:/rh/harness/foliate/node_modules
       - rh-node-thorium:/rh/harness/thorium/node_modules
     ports:
-      - "8701:8701"
-      - "8702:8702"
+      - "${RH_BIND:-127.0.0.1}:8701:8701"
+      - "${RH_BIND:-127.0.0.1}:8702:8702"
     ipc: host
 
   koreader:
@@ -27,14 +29,14 @@ services:
     build: harness/koreader
     image: reader-harness/koreader:dev
     ports:
-      - "8703:8703"
+      - "${RH_BIND:-127.0.0.1}:8703:8703"
 
   calibre:
     <<: *common
     build: harness/calibre
     image: reader-harness/calibre:dev
     ports:
-      - "8704:8704"
+      - "${RH_BIND:-127.0.0.1}:8704:8704"
     shm_size: 1gb
 
 volumes:

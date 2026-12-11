@@ -2,12 +2,53 @@
 # reader-harness command line.
 #   ./rh build                          build the three images
 #   ./rh test [READER|all] [--update-baselines]
-#   ./rh dev READER                     interactive view, see ports below
+#   ./rh dev READER                     interactive view; prints the address to open
 #   ./rh conformance                    check the probe ports agree
+#   ./rh selftest                       check the checker rejects wrong answers
+#   ./rh pin koreader|calibre VERSION   move to a new release; the hash is
+#                                       downloaded and written for you
 # READER is one of: foliate thorium koreader calibre
-# Dev ports: foliate 8701, thorium 8702, koreader 8703 (noVNC), calibre 8704 (noVNC)
 set -u
 cd "$(dirname "$0")"
+
+# RH_BIND=tailscale means "this machine's Tailscale address", so nobody has
+# to look up or type an IP address.
+if [ "${RH_BIND:-}" = tailscale ]; then
+  RH_BIND=$(tailscale ip -4 2>/dev/null | head -1)
+  [ -n "$RH_BIND" ] || { echo "RH_BIND=tailscale, but no Tailscale address was found" >&2; exit 2; }
+fi
+export RH_BIND="${RH_BIND:-127.0.0.1}"
+
+dev_url() {
+  case "$1" in
+    foliate) echo "http://$RH_BIND:8701/" ;;
+    thorium) echo "http://$RH_BIND:8702/" ;;
+    koreader) echo "http://$RH_BIND:8703/vnc.html?autoconnect=1" ;;
+    calibre) echo "http://$RH_BIND:8704/vnc.html?autoconnect=1" ;;
+  esac
+}
+
+# Replace the version and SHA-256 build arguments in one Dockerfile.
+pin() {
+  local reader="$1" version="$2" url file
+  case "$reader" in
+    koreader) url="https://github.com/koreader/koreader/releases/download/${version}/koreader-${version}-x86_64.AppImage"
+              file=harness/koreader/Dockerfile; vk=KOREADER_VERSION; hk=KOREADER_SHA256 ;;
+    calibre)  url="https://download.calibre-ebook.com/${version}/calibre-${version}-x86_64.txz"
+              file=harness/calibre/Dockerfile; vk=CALIBRE_VERSION; hk=CALIBRE_SHA256 ;;
+    *) echo "pin works for koreader or calibre" >&2; exit 2 ;;
+  esac
+  echo "Downloading $url"
+  local tmp; tmp=$(mktemp)
+  curl -fsSL -o "$tmp" "$url" || { rm -f "$tmp"; echo "download failed" >&2; exit 1; }
+  local hash; hash=$(sha256sum "$tmp" | cut -d' ' -f1); rm -f "$tmp"
+  sed -i "s/^ARG ${vk}=.*/ARG ${vk}=${version}/; s/^ARG ${hk}=.*/ARG ${hk}=${hash}/" "$file"
+  echo "Updated $file"
+  echo "  version: $version"
+  # hash shown in groups of 8 so it is easy to compare against a published one
+  echo "  sha256:  $(echo "$hash" | sed 's/.\{8\}/& /g')"
+  echo "Next: ./rh build $([ "$reader" = koreader ] && echo koreader || echo calibre), then ./rh test $reader --update-baselines"
+}
 CMD="${1:-help}"; shift || true
 
 service_for() {
@@ -34,6 +75,8 @@ case "$CMD" in
     docker compose build "$@" ;;
   conformance)
     docker compose run --rm -T web conformance ;;
+  selftest)
+    docker compose run --rm -T --entrypoint python3 web tools/checker-selftest.py ;;
   test)
     target="${1:-all}"; [ $# -gt 0 ] && shift
     if [ "$target" = all ]; then
@@ -48,9 +91,13 @@ case "$CMD" in
       run_test "$target" "$@"
     fi
     ;;
+  pin)
+    pin "${1:?usage: ./rh pin koreader|calibre VERSION}" "${2:?usage: ./rh pin koreader|calibre VERSION}" ;;
   dev)
     reader="${1:?usage: ./rh dev READER}"
     svc=$(service_for "$reader") || exit 2
+    echo "Open this address when the reader has started:"
+    echo "  $(dev_url "$reader")"
     if [ "$svc" = web ]; then
       docker compose run --rm --service-ports "$svc" dev "$reader"
     else
@@ -58,5 +105,5 @@ case "$CMD" in
     fi
     ;;
   *)
-    sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//' ;;
+    sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//' ;;
 esac
