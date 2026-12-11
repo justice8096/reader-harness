@@ -161,7 +161,11 @@ Run this after `./rh test`. It gives the checker wrong answer keys on purpose. E
 | `samples/ollama` | a local model that calls it as a tool | run against Ollama with gemma4:e4b and lfm3 |
 | `samples/codex` | a Codex skill | run with Codex CLI 0.177.1 on Windows on 11 December 2026: it found the skill, ran the script on the French sample chapter and passed all 6 read-backs through unchanged |
 
-All four take a language: `--lang` for the Python script and the Codex skill, a `lang` field in each n8n item, and a `lang` tool argument for Ollama. The default is English.
+All four take a language. The default is English.
+
+- Python script and Codex skill: `--lang fr`
+- n8n: a `lang` field in each item
+- Ollama: a `lang` tool argument
 
 The n8n workflow carries its own copy of the JavaScript code. After changing the tool, run `python3 tools/build-samples.py`. CI fails if you forget.
 

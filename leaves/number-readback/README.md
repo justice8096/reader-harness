@@ -29,12 +29,16 @@ The tool reads what is written. It does not guess what a number means.
 
 The tool reads English, French and Spanish. Each reader passes the book's own language. Outside a reader you pass it yourself.
 
-| Language tag | Decimal mark | Thousands mark | Example | Read-back |
+Every row shows the same quantity, one thousand two hundred thirty-four and a half, written the way that language writes it.
+
+| Language tag | Decimal mark | Thousands mark | Written | Read-back |
 |---|---|---|---|---|
-| `en` (default) | point | comma | 4,096 | four thousand ninety-six |
-| `fr` | comma | space | 4 096 | quatre-mille-quatre-vingt-seize |
-| `es`, `es-PA`, `es-MX`, `es-419` | point (Panama style) | comma | 1,000 | mil |
-| `es-ES` | comma | point or space | 3,14 | tres coma uno cuatro |
+| `en` (default) | point | comma | 1,234.5 | one thousand two hundred thirty-four point five |
+| `fr` | comma | space | 1 234,5 | mille-deux-cent-trente-quatre virgule cinq |
+| `es`, `es-PA`, `es-MX`, `es-419` | point (Panama style) | comma | 1,234.5 | mil doscientos treinta y cuatro punto cinco |
+| `es-ES` | comma | point or space | 1.234,5 | mil doscientos treinta y cuatro coma cinco |
+
+French number words from 60 to 99 are built from other numbers (70 is "soixante-dix", sixty-ten). The read-back always keeps the digits on screen beside the words, so `4 096` stays visible next to "quatre-mille-quatre-vingt-seize".
 
 French times are written `7h45` and read "sept heures quarante-cinq". French uses the 1990 spelling, with hyphens between every part: "vingt-et-un", "deux-mille-vingt-six".
 
@@ -55,7 +59,7 @@ All three give the same result for every case in `cases.json`. They are checked 
 - `cases.json`: hand-checked examples, including every edge case found so far.
 - `tests/roundtrip.py`: turns each read-back back into digits and checks nothing was lost, for 20,000 random numbers.
 - `tests/differential.py`: runs 3,000 random numbers per text language (English, French, Spanish, Spanish for Spain) through all three versions and checks that they agree.
-- `tests/speed.py`: gives each version hostile pages of about 40,000 characters (thousands of numbers, long runs of spaces and separators) and fails if any page takes over 1 second.
+- `tests/speed.py`: gives each version hard pages of about 40,000 characters, full of numbers and separators. It fails if any page takes over 1 second.
 - `tests/oracle.py`: checks French and Spanish whole numbers against the num2words library, 46,402 numbers. It needs `pip install num2words`.
 
 Run them from the repo folder:
