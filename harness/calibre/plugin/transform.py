@@ -97,11 +97,25 @@ def wrap(run, rel_start, rel_end, cls, label=None, suggestion=None):
     return span
 
 
-def annotate_doc(root, unit_id, tool):
+XML_LANG = "{http://www.w3.org/XML/1998/namespace}lang"
+
+
+def doc_lang(root, fallback):
+    """The document's own language (html lang or xml:lang), else the book's."""
+    return root.get("lang") or root.get(XML_LANG) or fallback or "en"
+
+
+def book_lang(container):
+    """dc:language from the OPF, or None."""
+    langs = container.opf_xpath("//dc:language")
+    return langs[0].text.strip() if langs and langs[0].text else None
+
+
+def annotate_doc(root, unit_id, tool, lang="en"):
     body = root.find(".//{%s}body" % XHTML)
     runs, text = text_runs(body)
-    result = tool.annotate(text, unit_id)
-    record = {"unit": unit_id, "length": result["unit"]["length"], "tool": result["tool"],
+    result = tool.annotate(text, unit_id, lang)
+    record = {"unit": unit_id, "lang": result.get("lang", lang), "length": result["unit"]["length"], "tool": result["tool"],
               "items": result["items"], "applied": [], "errors": []}
     # Work from the last item back so earlier offsets stay valid.
     for item in reversed(result["items"]):
@@ -164,12 +178,13 @@ def main(args):
         tool = load_tool(TOOL_ID)
         c = get_container(src, tweak_mode=True)
         c.add_file(CSS_NAME, CSS.encode("utf-8"), media_type="text/css")
+        fallback = book_lang(c)
         for name, linear in c.spine_names:
             if "nav" in os.path.basename(name).lower():
                 continue
             unit_id = os.path.splitext(os.path.basename(name))[0]
             root = c.parsed(name)
-            out["units"][unit_id] = annotate_doc(root, unit_id, tool)
+            out["units"][unit_id] = annotate_doc(root, unit_id, tool, doc_lang(root, fallback))
             link_css(root, c.name_to_href(CSS_NAME, name))
             c.dirty(name)
         c.commit(dst)

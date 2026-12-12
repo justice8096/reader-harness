@@ -8,8 +8,9 @@ set -u
 MODE="${1:-test}"; shift || true
 RH_ROOT=/rh
 TOOL="${RH_TOOL:-number-readback}"
-OUT=/out/calibre/$TOOL
-BOOK="${RH_BOOK:-$RH_ROOT/fixtures/dist/sample.epub}"
+BOOK_ID="${RH_BOOK_ID:-sample}"
+OUT=/out/calibre/$TOOL/$BOOK_ID
+BOOK="${RH_BOOK:-$RH_ROOT/fixtures/dist/$(python3 "$RH_ROOT/tools/book-info.py" "$BOOK_ID" file)}"
 W=800; H=1000
 export RH_ROOT RH_TOOL="$TOOL"
 export CALIBRE_CONFIG_DIRECTORY=/tmp/calibre-config
@@ -26,8 +27,10 @@ case "$MODE" in
     echo "plugin exit code $?"
     if [ -f "$OUT/annotated.epub" ]; then
       # Screenshot the annotated copy in the real E-book viewer.
+      FIRST_TITLE=$(python3 "$RH_ROOT/tools/book-info.py" "$BOOK_ID" first-title)
+      export FIRST_TITLE
       xvfb-run -a -s "-screen 0 ${W}x${H}x24" bash -c '
-        ebook-viewer --open-at=toc:"Numbers on the Page" "$0" >>"$1/calibre.log" 2>&1 &
+        ebook-viewer --open-at=toc:"$FIRST_TITLE" "$0" >>"$1/calibre.log" 2>&1 &
         VPID=$!
         # wait for the viewer window, then make it fill the virtual screen
         for _ in $(seq 1 60); do
@@ -56,7 +59,7 @@ case "$MODE" in
     else
       tail -30 "$OUT/calibre.log"
     fi
-    exec python3 "$RH_ROOT/tools/check.py" --reader calibre --tool "$TOOL" --out "$OUT" "$@"
+    exec python3 "$RH_ROOT/tools/check.py" --reader calibre --tool "$TOOL" --book "$BOOK_ID" --out "$OUT" "$@"
     ;;
   dev)
     Xvfb :1 -screen 0 1280x1000x24 >/dev/null 2>&1 &

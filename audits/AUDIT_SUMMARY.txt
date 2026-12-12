@@ -34,3 +34,31 @@ RE-AUDIT: number-readback (2026-12-11, branch feat/number-readback)
 
 Content gates: dyslexia PASS, dyscalculia PASS (3 display fixes made during the check)
 Samples: Python run; n8n imported and run with the n8n CLI (3.5.6); Ollama run with gemma4:e4b and lfm3; Codex not run (Codex CLI not installed on aleytys)
+
+RE-AUDIT: French, Spanish and PDF (2026-12-11, branch feat/readback-fr-es-pdf)
+-----------------------------------------------------------------------------
+1. SAST/DAST Scan:        PASS - 1 medium fixed: the Lua port recounted all earlier
+                          characters for each number, so a page with thousands of
+                          numbers froze KOReader for about 4 s. Now about 0.03 s.
+                          New tests/speed.py fails on the old code. No regex in any
+                          port takes over 0.05 s on hostile 40,000-character pages.
+                          Language tags from documents only select a table entry;
+                          unknown tags fall back to English.
+2. Supply Chain Audit:     PASS - foliate-js pinned by git commit (pdf.js 5.5.207,
+                          eval off); actions pinned by SHA; npm audit 0
+3. CWE Mapping:           PASS - adds CWE-407 (inefficient algorithmic complexity), fixed
+4. LLM Compliance:        unchanged, 85/100
+5. Contribution Analysis:  10% Human / 90% AI for this change
+
+Content gates: dyscalculia PASS after 1 fix (one quantity across the language
+table); dyslexia PASS after 2 fixes (two long sentences split)
+
+Test evidence (rogue, Docker), 18 runs: 2 tools x 4 books x the readers that open each book
+   ./rh test        ALL PASS three times in a row (last on the final commit), 29 of 29 screenshots "no pixels changed"
+   fault injection  KOReader made to ignore the book language: sample-fr FAILS (7h45 and 1 000 000 split)
+   ./rh selftest    64 of 64 wrong answer keys rejected
+   conformance      37 of 37 cases in Python, JavaScript and Lua
+   oracle           46,402 of 46,402 French and Spanish whole numbers match num2words
+   differential     3,000 items per language, all ports agree
+Samples: Codex run with Codex CLI 0.177.1 on Windows (French chapter, 6 of 6
+read-backs passed through unchanged); n8n node and Ollama tool take a language

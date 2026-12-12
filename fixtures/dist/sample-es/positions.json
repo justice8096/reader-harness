@@ -1,0 +1,25 @@
+{
+  "total": 2,
+  "positions": [
+    {
+      "href": "OEBPS/ch1.xhtml",
+      "type": "application/xhtml+xml",
+      "title": "Los números en la página",
+      "locations": {
+        "progression": 0,
+        "position": 1,
+        "totalProgression": 0.0
+      }
+    },
+    {
+      "href": "OEBPS/ch2.xhtml",
+      "type": "application/xhtml+xml",
+      "title": "Códigos y cuentas",
+      "locations": {
+        "progression": 0,
+        "position": 2,
+        "totalProgression": 0.5
+      }
+    }
+  ]
+}

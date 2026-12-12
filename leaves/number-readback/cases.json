@@ -1,5 +1,5 @@
 {
- "description": "Conformance cases for every port of number-readback. Each item: [start, end, text, kind, label, suggestion or null]. Offsets are Unicode code points. Reviewed by hand; change only on purpose.",
+ "description": "Conformance cases for every port of number-readback. Each item: [start, end, text, kind, label, suggestion or null]. Offsets are Unicode code points. A case may give a document language in \"lang\" (default en). Reviewed by hand; change only on purpose.",
  "cases": [
   {
    "name": "time",
@@ -282,6 +282,507 @@
    "name": "empty",
    "text": "",
    "items": []
+  },
+  {
+   "name": "fr: time with h, o'clock, one o'clock",
+   "lang": "fr",
+   "text": "Le train part à 7h45, revient à 9h et ferme à 1h.",
+   "items": [
+    [
+     16,
+     20,
+     "7h45",
+     "number",
+     "sept heures quarante-cinq",
+     null
+    ],
+    [
+     32,
+     34,
+     "9h",
+     "number",
+     "neuf heures",
+     null
+    ],
+    [
+     46,
+     48,
+     "1h",
+     "number",
+     "une heure",
+     null
+    ]
+   ]
+  },
+  {
+   "name": "fr: hour with leading zero keeps the zero",
+   "lang": "fr",
+   "text": "Réveil à 07h45.",
+   "items": [
+    [
+     9,
+     14,
+     "07h45",
+     "number",
+     "zéro sept h quarante-cinq",
+     null
+    ]
+   ]
+  },
+  {
+   "name": "fr: decimal comma and space thousands",
+   "lang": "fr",
+   "text": "Il y a 4 096 lignes et pi vaut 3,14.",
+   "items": [
+    [
+     7,
+     12,
+     "4 096",
+     "number",
+     "quatre-mille-quatre-vingt-seize",
+     null
+    ],
+    [
+     31,
+     35,
+     "3,14",
+     "number",
+     "trois virgule un quatre",
+     null
+    ]
+   ]
+  },
+  {
+   "name": "fr: no-break spaces and decimal",
+   "lang": "fr",
+   "text": "Total 1 000 000,25 euros.",
+   "items": [
+    [
+     6,
+     18,
+     "1 000 000,25",
+     "number",
+     "un million virgule deux cinq",
+     null
+    ]
+   ]
+  },
+  {
+   "name": "fr: 1990 spelling, plurals",
+   "lang": "fr",
+   "text": "Pages 21, 71, 80, 81, 200, 201 et 2026.",
+   "items": [
+    [
+     6,
+     8,
+     "21",
+     "number",
+     "vingt-et-un",
+     null
+    ],
+    [
+     10,
+     12,
+     "71",
+     "number",
+     "soixante-et-onze",
+     null
+    ],
+    [
+     14,
+     16,
+     "80",
+     "number",
+     "quatre-vingts",
+     null
+    ],
+    [
+     18,
+     20,
+     "81",
+     "number",
+     "quatre-vingt-un",
+     null
+    ],
+    [
+     22,
+     25,
+     "200",
+     "number",
+     "deux-cents",
+     null
+    ],
+    [
+     27,
+     30,
+     "201",
+     "number",
+     "deux-cent-un",
+     null
+    ],
+    [
+     34,
+     38,
+     "2026",
+     "number",
+     "deux-mille-vingt-six",
+     null
+    ]
+   ]
+  },
+  {
+   "name": "fr: thousands and millions",
+   "lang": "fr",
+   "text": "Environ 80000 puis 200000000 personnes.",
+   "items": [
+    [
+     8,
+     13,
+     "80000",
+     "number",
+     "quatre-vingt-mille",
+     "80 000"
+    ],
+    [
+     19,
+     28,
+     "200000000",
+     "number",
+     "deux-cents millions",
+     "200 000 000"
+    ]
+   ]
+  },
+  {
+   "name": "fr: date, version and code",
+   "lang": "fr",
+   "text": "Le 12/11/2026, version 1.2.3, code 0451.",
+   "items": [
+    [
+     3,
+     13,
+     "12/11/2026",
+     "number",
+     "douze barre oblique onze barre oblique deux-mille-vingt-six",
+     null
+    ],
+    [
+     23,
+     28,
+     "1.2.3",
+     "number",
+     "un point deux point trois",
+     null
+    ],
+    [
+     35,
+     39,
+     "0451",
+     "code",
+     "zéro quatre cinq un",
+     null
+    ]
+   ]
+  },
+  {
+   "name": "fr: colon time",
+   "lang": "fr",
+   "text": "Ouvert à 7:05.",
+   "items": [
+    [
+     9,
+     13,
+     "7:05",
+     "number",
+     "sept heures cinq",
+     null
+    ]
+   ]
+  },
+  {
+   "name": "fr: a space before four digits splits",
+   "lang": "fr",
+   "text": "En 2 1000 fois.",
+   "items": [
+    [
+     3,
+     4,
+     "2",
+     "number",
+     "deux",
+     null
+    ],
+    [
+     5,
+     9,
+     "1000",
+     "number",
+     "mille",
+     null
+    ]
+   ]
+  },
+  {
+   "name": "es: Panama style times",
+   "lang": "es",
+   "text": "Abre a las 7:45, cierra a las 9:00, pausa a la 1:05 y a las 21:30.",
+   "items": [
+    [
+     11,
+     15,
+     "7:45",
+     "number",
+     "siete cuarenta y cinco",
+     null
+    ],
+    [
+     30,
+     34,
+     "9:00",
+     "number",
+     "nueve en punto",
+     null
+    ],
+    [
+     47,
+     51,
+     "1:05",
+     "number",
+     "una cero cinco",
+     null
+    ],
+    [
+     60,
+     65,
+     "21:30",
+     "number",
+     "veintiuna treinta",
+     null
+    ]
+   ]
+  },
+  {
+   "name": "es: Panama style numbers",
+   "lang": "es",
+   "text": "Son 4,096 filas, pi es 3.14 y hay 1,000,000 de personas.",
+   "items": [
+    [
+     4,
+     9,
+     "4,096",
+     "number",
+     "cuatro mil noventa y seis",
+     null
+    ],
+    [
+     23,
+     27,
+     "3.14",
+     "number",
+     "tres punto uno cuatro",
+     null
+    ],
+    [
+     34,
+     43,
+     "1,000,000",
+     "number",
+     "un millón",
+     null
+    ]
+   ]
+  },
+  {
+   "name": "es: shortened uno",
+   "lang": "es",
+   "text": "Unas 21000 o 21000000 o 101000 casas.",
+   "items": [
+    [
+     5,
+     10,
+     "21000",
+     "number",
+     "veintiún mil",
+     "21 000"
+    ],
+    [
+     13,
+     21,
+     "21000000",
+     "number",
+     "veintiún millones",
+     "21 000 000"
+    ],
+    [
+     24,
+     30,
+     "101000",
+     "number",
+     "ciento un mil",
+     "101 000"
+    ]
+   ]
+  },
+  {
+   "name": "es: cien and ciento",
+   "lang": "es",
+   "text": "Cuesta 100 o 101.",
+   "items": [
+    [
+     7,
+     10,
+     "100",
+     "number",
+     "cien",
+     null
+    ],
+    [
+     13,
+     16,
+     "101",
+     "number",
+     "ciento uno",
+     null
+    ]
+   ]
+  },
+  {
+   "name": "es: big numbers",
+   "lang": "es",
+   "text": "Mil millones: 1000000000. Un billón: 1000000000000.",
+   "items": [
+    [
+     14,
+     24,
+     "1000000000",
+     "number",
+     "mil millones",
+     "1 000 000 000"
+    ],
+    [
+     37,
+     50,
+     "1000000000000",
+     "number",
+     "un billón",
+     "1 000 000 000 000"
+    ]
+   ]
+  },
+  {
+   "name": "es: date, version and code",
+   "lang": "es",
+   "text": "El 12/11/2026, versión 1.2.3, código 0451.",
+   "items": [
+    [
+     3,
+     13,
+     "12/11/2026",
+     "number",
+     "doce barra once barra dos mil veintiséis",
+     null
+    ],
+    [
+     23,
+     28,
+     "1.2.3",
+     "number",
+     "uno punto dos punto tres",
+     null
+    ],
+    [
+     37,
+     41,
+     "0451",
+     "code",
+     "cero cuatro cinco uno",
+     null
+    ]
+   ]
+  },
+  {
+   "name": "es-ES: Spain style numbers",
+   "lang": "es-ES",
+   "text": "Son 4.096 filas, pi es 3,14 y 1.000.000,5 euros.",
+   "items": [
+    [
+     4,
+     9,
+     "4.096",
+     "number",
+     "cuatro mil noventa y seis",
+     null
+    ],
+    [
+     23,
+     27,
+     "3,14",
+     "number",
+     "tres coma uno cuatro",
+     null
+    ],
+    [
+     30,
+     41,
+     "1.000.000,5",
+     "number",
+     "un millón coma cinco",
+     null
+    ]
+   ]
+  },
+  {
+   "name": "es-ES: space thousands",
+   "lang": "es-ES",
+   "text": "Unas 250 000 personas.",
+   "items": [
+    [
+     5,
+     12,
+     "250 000",
+     "number",
+     "doscientos cincuenta mil",
+     null
+    ]
+   ]
+  },
+  {
+   "name": "es-PA tag reads Panama style",
+   "lang": "es-PA",
+   "text": "Son 4,096 filas y 3.14.",
+   "items": [
+    [
+     4,
+     9,
+     "4,096",
+     "number",
+     "cuatro mil noventa y seis",
+     null
+    ],
+    [
+     18,
+     22,
+     "3.14",
+     "number",
+     "tres punto uno cuatro",
+     null
+    ]
+   ]
+  },
+  {
+   "name": "fr-CA tag reads French",
+   "lang": "fr-CA",
+   "text": "Il est 7h45.",
+   "items": [
+    [
+     7,
+     11,
+     "7h45",
+     "number",
+     "sept heures quarante-cinq",
+     null
+    ]
+   ]
   }
  ]
 }

@@ -7,8 +7,9 @@ set -u
 MODE="${1:-test}"; shift || true
 RH_ROOT=/rh
 TOOL="${RH_TOOL:-number-readback}"
-OUT=/out/koreader/$TOOL
-BOOK="${RH_BOOK:-$RH_ROOT/fixtures/dist/sample.epub}"
+BOOK_ID="${RH_BOOK_ID:-sample}"
+OUT=/out/koreader/$TOOL/$BOOK_ID
+BOOK="${RH_BOOK:-$RH_ROOT/fixtures/dist/$(python3 "$RH_ROOT/tools/book-info.py" "$BOOK_ID" file)}"
 KO=/opt/koreader/usr/lib/koreader
 W=600; H=800
 
@@ -31,7 +32,7 @@ case "$MODE" in
     if [ ! -f "$OUT/result.json" ]; then
       echo "no result.json; last log lines:"; tail -40 "$OUT/koreader.log"
     fi
-    exec python3 "$RH_ROOT/tools/check.py" --reader koreader --tool "$TOOL" --out "$OUT" "$@"
+    exec python3 "$RH_ROOT/tools/check.py" --reader koreader --tool "$TOOL" --book "$BOOK_ID" --out "$OUT" "$@"
     ;;
   dev)
     Xvfb :1 -screen 0 ${W}x${H}x24 >/dev/null 2>&1 &

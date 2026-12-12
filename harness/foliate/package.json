@@ -4,12 +4,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite --host 0.0.0.0 --port 8701 --strictPort",
-    "build": "vite build",
+    "prepare-public": "node prepare-public.mjs",
+    "dev": "node prepare-public.mjs && vite --host 0.0.0.0 --port 8701 --strictPort",
+    "build": "node prepare-public.mjs && vite build",
     "preview": "vite preview --host 0.0.0.0 --port 8701 --strictPort"
   },
   "dependencies": {
-    "foliate-js": "1.0.1"
+    "foliate-js": "github:johnfactotum/foliate-js#78914aef4466eb960965702401634c2cb348e9b1"
   },
   "devDependencies": {
     "vite": "7.3.8"

@@ -1,6 +1,7 @@
 node_modules/
 harness/*/dist/
 harness/thorium/public/
+harness/foliate/public/
 out/
 .sync/
 *.diff.png
