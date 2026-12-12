@@ -1,19 +1,23 @@
 --[[
-reader-harness probe plugin for KOReader.
+reader-harness plugin for KOReader.
 
-Runs the Lua port of probe-numbers on each chapter of a reflowable book
-(EPUB through crengine) and saves every match as a KOReader highlight.
+Runs a reader-harness tool (default: number-readback) on each chapter of a
+reflowable book (EPUB through crengine) and saves every match as a KOReader
+highlight. When the tool gives a read-back label, it becomes the
+highlight's note, so tapping the number shows it.
 
 Self-test mode (used by harness/koreader/run.sh) is switched on with
 environment variables:
   RH_SELFTEST=1   run once the book is open, write results, then quit
   RH_OUT=<dir>    where result.json and page.png go
-  RH_ROOT=<dir>   repo root, to find probe/lua (default /rh)
+  RH_ROOT=<dir>   repo root, to find the tool through tools/tools.json (default /rh)
+  RH_TOOL=<id>    tool to run (default number-readback)
 Without RH_SELFTEST the plugin adds "Mark numbers (reader harness)" to
 the main menu for hands-on use in dev mode.
 ]]
 
 local Event = require("ui/event")
+local Geom = require("ui/geometry")
 local UIManager = require("ui/uimanager")
 local WidgetContainer = require("ui/widget/container/widgetcontainer")
 local Screen = require("device").screen
@@ -21,15 +25,46 @@ local logger = require("logger")
 local json = require("json")
 local _ = require("gettext")
 
--- Find probe_numbers.lua: first in this plugin's own folder (a copy made
--- when packaging for a device), then in the harness repo (RH_ROOT).
+-- Find the tool. In the harness, tools/tools.json says where its Lua port
+-- is. On a device, the tool's .lua file sits in this plugin's own folder,
+-- named after the tool id with "-" changed to "_".
 local PLUGIN_DIR = (debug.getinfo(1, "S").source:match("^@(.*/)[^/]*$")) or "./"
 local RH_ROOT = os.getenv("RH_ROOT") or "/rh"
-package.path = PLUGIN_DIR .. "?.lua;" .. RH_ROOT .. "/probe/lua/?.lua;" .. package.path
-local has_probe, probe = pcall(require, "probe_numbers")
-if not has_probe then
-    logger.err("rhprobe: probe_numbers.lua not found next to the plugin or under RH_ROOT")
+local TOOL_ID = os.getenv("RH_TOOL") or "number-readback"
+
+local function load_tool(id)
+    local f = io.open(RH_ROOT .. "/tools/tools.json", "r")
+    if f then
+        local ok, registry = pcall(json.decode, f:read("*a"))
+        f:close()
+        local spec = ok and registry.tools and registry.tools[id]
+        if spec and spec.lua then
+            package.path = RH_ROOT .. "/" .. spec.lua[1] .. "/?.lua;" .. package.path
+            return pcall(require, spec.lua[2])
+        end
+    end
+    package.path = PLUGIN_DIR .. "?.lua;" .. package.path
+    return pcall(require, (id:gsub("-", "_")))
+end
+
+local has_tool, probe = load_tool(TOOL_ID)
+if not has_tool then
+    logger.err("rhprobe: tool", TOOL_ID, "not found:", probe)
     probe = nil
+end
+
+-- What a stored note says, back as label and suggestion.
+local SUGGESTION_PREFIX = "In groups: "
+local function note_for(it)
+    if not it.label then return nil end
+    if it.suggestion then return it.label .. "\n" .. SUGGESTION_PREFIX .. it.suggestion end
+    return it.label
+end
+local function parse_note(note)
+    if not note then return nil, nil end
+    local label, rest = note:match("^([^\n]*)\n?(.*)$")
+    local suggestion = rest and rest:match("^" .. SUGGESTION_PREFIX .. "(.*)$")
+    return label, suggestion
 end
 
 local RHProbe = WidgetContainer:extend{
@@ -44,7 +79,7 @@ end
 
 function RHProbe:addToMainMenu(menu_items)
     menu_items.rhprobe = {
-        text = _("Mark numbers (reader harness)"),
+        text = _("Read back numbers (reader harness)"),
         sorting_hint = "tools",
         callback = function() self:markAll() end,
     }
@@ -127,18 +162,26 @@ function RHProbe:markUnit(unit)
             local item = {
                 page = pos0, pos0 = pos0, pos1 = pos1, text = it.text,
                 drawer = "lighten", color = "yellow", chapter = unit.title,
-                note = "reader-harness:" .. it.kind,
+                note = note_for(it),
             }
             local index = self.ui.annotation:addItem(item)
             self.ui:handleEvent(Event:new("AnnotationsModified", { item, nb_highlights_added = 1, index_modified = index }))
-            record.applied[#record.applied + 1] = { kind = it.kind, text = drawn }
+            -- record what KOReader stored, not what we meant to store
+            local stored = self.ui.annotation.annotations[index] or {}
+            local shown = { kind = it.kind, text = drawn }
+            shown.label, shown.suggestion = parse_note(stored.note)
+            record.applied[#record.applied + 1] = shown
+            if shown.label and not self.first_labelled then
+                self.first_labelled = { pos0 = pos0, pos1 = pos1, label = it.label, suggestion = it.suggestion }
+            end
         end
     end
     return record
 end
 
 function RHProbe:markAll()
-    local out = { reader = "koreader", units = {}, errors = {}, done = false }
+    local out = { reader = "koreader", tool = TOOL_ID, units = {}, errors = {}, done = false }
+    self.first_labelled = nil
     if not self.ui.rolling then
         out.errors[#out.errors + 1] = "only reflowable (crengine) documents are handled in this version"
         return out
@@ -177,11 +220,41 @@ function RHProbe:onReaderReady()
             end
             UIManager:forceRePaint()
             Screen:shot(outdir .. "/page.png")
-            write_file(outdir .. "/result.json", json.encode(out))
-            logger.info("rhprobe: self-test finished")
-            UIManager:quit(0)
+            local mark = self.first_labelled
+            if not mark then
+                self:finishSelfTest(outdir, out)
+                return
+            end
+            -- tap the number the way a reader would
+            local boxes = self.ui.document:getScreenBoxesFromPositions(mark.pos0, mark.pos1, true) or {}
+            local b = boxes[1]
+            if not b then
+                out.errors[#out.errors + 1] = "no screen box for the first labelled number"
+                self:finishSelfTest(outdir, out)
+                return
+            end
+            local tap = { ges = "tap", pos = Geom:new{ x = b.x + math.floor(b.w / 2), y = b.y + math.floor(b.h / 2), w = 0, h = 0 } }
+            self.ui.highlight:onTap(nil, tap)
+            UIManager:scheduleIn(1, function()
+                local shown
+                for i = #UIManager._window_stack, 1, -1 do
+                    local w = UIManager._window_stack[i].widget
+                    if w.text and w.title then shown = w.text break end
+                end
+                UIManager:forceRePaint()
+                Screen:shot(outdir .. "/card.png")
+                out.card = { expected = { label = mark.label, suggestion = mark.suggestion },
+                             shown = shown, visible = shown ~= nil, background = "native" }
+                self:finishSelfTest(outdir, out)
+            end)
         end)
     end)
+end
+
+function RHProbe:finishSelfTest(outdir, out)
+    write_file(outdir .. "/result.json", json.encode(out))
+    logger.info("rhprobe: self-test finished")
+    UIManager:quit(0)
 end
 
 return RHProbe

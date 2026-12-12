@@ -1,13 +1,15 @@
 // foliate-js harness page.
 // URL parameters:
 //   book=sample.epub   file under fixtures/dist
+//   tool=number-readback   which tool to run (see web/tools.mjs)
 //   walk=1             visit every section once, then return to the first
 //                      (test mode; the runner waits for window.__RH__.done)
 import 'foliate-js/view.js'
 import { runOnDocument, recorder, unitIdFromUrl } from '../../web/adapter/dom-adapter.mjs'
-import * as probe from '../../probe/ts/probe-numbers.mjs'
+import { toolFromUrl } from '../../web/tools.mjs'
 
-const rec = recorder('foliate')
+const { id: toolId, tool } = toolFromUrl()
+const rec = recorder('foliate', toolId)
 const status = document.getElementById('status')
 const params = new URLSearchParams(location.search)
 const bookName = params.get('book') || 'sample.epub'
@@ -21,7 +23,7 @@ view.addEventListener('load', e => {
   const { doc, index } = e.detail
   try {
     const id = unitIdFromUrl(view.book.sections[index].id)
-    rec.add(runOnDocument(doc, id, probe))
+    rec.add(runOnDocument(doc, id, tool))
   } catch (err) {
     rec.error(err?.stack || err)
   }

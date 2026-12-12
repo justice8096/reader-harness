@@ -1,0 +1,81 @@
+{
+  "id": "rhNumReadback001",
+  "name": "Number read-back (reader-harness sample)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "6f1e2a10-0000-4000-8000-000000000001",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6f1e2a10-0000-4000-8000-0000000000a1",
+              "name": "text",
+              "type": "string",
+              "value": "Door code 0451. About 250000 people came at 7:45 on 12/11/2026."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6f1e2a10-0000-4000-8000-000000000002",
+      "name": "Sample text",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// number-readback, copied from leaves/number-readback/js/number-readback.mjs\n// by tools/build-samples.py. Edit the original, then rebuild.\n// number-readback: give every number on a page a read-back form.\n// Same rules as py/number_readback.py; leaves/number-readback/cases.json\n// keeps the ports in agreement. Offsets returned are Unicode code points;\n// _u16 holds UTF-16 offsets for DOM use and is not part of the contract.\n\nconst TOOL = { id: 'number-readback', version: '0.1.0' }\nconst PATTERN = /[0-9]+(?:[.,:/][0-9]+)*/g\n\nconst ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine',\n  'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen',\n  'seventeen', 'eighteen', 'nineteen']\nconst TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety']\nconst SCALES = ['', 'thousand', 'million', 'billion', 'trillion']\nconst SEP_WORDS = { ',': 'comma', '.': 'dot', ':': 'colon', '/': 'slash' }\n\nfunction belowThousand(n) {\n  const words = []\n  if (n >= 100) { words.push(ONES[Math.floor(n / 100)], 'hundred'); n %= 100 }\n  if (n >= 20) words.push(TENS[Math.floor(n / 10)] + (n % 10 ? '-' + ONES[n % 10] : ''))\n  else if (n > 0) words.push(ONES[n])\n  return words\n}\n\nconst digits = s => [...s].map(c => ONES[Number(c)]).join(' ')\n\n// Words for a digit run. Up to 15 digits fit exactly in a double.\nfunction integer(s) {\n  if (s.length > 15) return digits(s)\n  let n = Number(s)\n  if (n === 0) return 'zero'\n  const groups = []\n  while (n) { groups.push(n % 1000); n = Math.floor(n / 1000) }\n  const words = []\n  for (let i = groups.length - 1; i >= 0; i--) {\n    if (groups[i]) {\n      words.push(...belowThousand(groups[i]))\n      if (SCALES[i]) words.push(SCALES[i])\n    }\n  }\n  return words.join(' ')\n}\n\nfunction group3(s, fromLeft = false) {\n  const out = []\n  if (fromLeft) {\n    for (let i = 0; i < s.length; i += 3) out.push(s.slice(i, i + 3))\n    return out.join(' ')\n  }\n  const head = s.length % 3 || 3\n  out.push(s.slice(0, head))\n  for (let i = head; i < s.length; i += 3) out.push(s.slice(i, i + 3))\n  return out.join(' ')\n}\n\nconst part = s => (s.length > 1 && s[0] === '0' ? digits(s) : integer(s))\n\n// [kind, label, suggestion or null] for one matched number\nfunction read(text) {\n  const parts = text.split(/([.,:/])/)\n  const nums = parts.filter((_, i) => i % 2 === 0)\n  const seps = parts.filter((_, i) => i % 2 === 1)\n\n  if (!seps.length) {\n    if (text.length > 1 && text[0] === '0') return ['code', digits(text), text.length >= 5 ? group3(text, true) : null]\n    return ['number', integer(text), text.length >= 5 ? group3(text) : null]\n  }\n\n  let commaEnd = seps.length\n  if (seps[seps.length - 1] === '.' && seps.length >= 2) commaEnd = seps.length - 1\n  if (commaEnd > 0 && seps.slice(0, commaEnd).every(x => x === ',')\n      && nums[0].length >= 1 && nums[0].length <= 3 && nums[0][0] !== '0'\n      && nums.slice(1, commaEnd + 1).every(g => g.length === 3)) {\n    let label = integer(nums.slice(0, commaEnd + 1).join(''))\n    if (commaEnd < seps.length) label += ' point ' + digits(nums[nums.length - 1])\n    return ['number', label, null]\n  }\n\n  if (seps.length === 1 && seps[0] === '.') return ['number', part(nums[0]) + ' point ' + digits(nums[1]), null]\n\n  if (seps.length === 1 && seps[0] === ':' && (nums[0].length === 1 || nums[0][0] !== '0')\n      && Number(nums[0]) <= 24 && nums[1].length === 2 && Number(nums[1]) < 60) {\n    const h = integer(nums[0]), m = Number(nums[1])\n    if (m === 0) return ['number', h + \" o'clock\", null]\n    if (m < 10) return ['number', h + ' oh ' + ONES[m], null]\n    return ['number', h + ' ' + integer(nums[1]), null]\n  }\n\n  const words = [part(nums[0])]\n  seps.forEach((sep, i) => words.push(SEP_WORDS[sep], part(nums[i + 1])))\n  return ['number', words.join(' '), null]\n}\n\nfunction cpIndex(text) {\n  const map = new Array(text.length + 1)\n  let cp = 0\n  for (let i = 0; i < text.length; i++) {\n    map[i] = cp\n    const c = text.charCodeAt(i)\n    if (c >= 0xd800 && c <= 0xdbff && i + 1 < text.length) { map[i + 1] = cp; i++ }\n    cp++\n  }\n  map[text.length] = cp\n  return map\n}\n\nfunction annotate(text, unitId = 'unit') {\n  const map = cpIndex(text)\n  const items = []\n  for (const m of text.matchAll(PATTERN)) {\n    const [kind, label, suggestion] = read(m[0])\n    const item = { start: map[m.index], end: map[m.index + m[0].length], kind, text: m[0], label }\n    if (suggestion) item.suggestion = suggestion\n    item._u16 = [m.index, m.index + m[0].length]\n    items.push(item)\n  }\n  return { schema: 'rh-annotation/1', tool: { ...TOOL }, unit: { id: unitId, length: map[text.length] }, items }\n}\n\n// n8n: read the 'text' field of each item, return its read-backs\nreturn $input.all().map(item => {\n  const text = String(item.json.text ?? '')\n  const readback = annotate(text).items.map(({ _u16, ...rest }) => rest)\n  return { json: { text, readback } }\n})\n"
+      },
+      "id": "6f1e2a10-0000-4000-8000-000000000003",
+      "name": "Number read-back",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Sample text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample text": {
+      "main": [
+        [
+          {
+            "node": "Number read-back",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

@@ -1,8 +1,0 @@
-{
-  "tool": "probe-numbers",
-  "book": "sample",
-  "units": {
-    "ch1": { "title": "Numbers on the Page", "numbers": ["7:45", "12", "4,096", "9", "3.14", "22", "7"] },
-    "ch2": { "title": "Second Chapter", "numbers": ["2", "1,000,000"] }
-  }
-}

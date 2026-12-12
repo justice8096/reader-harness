@@ -7,10 +7,11 @@
 set -u
 MODE="${1:-test}"; shift || true
 RH_ROOT=/rh
-OUT=/out/calibre
+TOOL="${RH_TOOL:-number-readback}"
+OUT=/out/calibre/$TOOL
 BOOK="${RH_BOOK:-$RH_ROOT/fixtures/dist/sample.epub}"
 W=800; H=1000
-export RH_ROOT
+export RH_ROOT RH_TOOL="$TOOL"
 export CALIBRE_CONFIG_DIRECTORY=/tmp/calibre-config
 rm -rf "$CALIBRE_CONFIG_DIRECTORY"; mkdir -p "$CALIBRE_CONFIG_DIRECTORY" "$OUT"
 
@@ -19,7 +20,7 @@ calibre-customize -b "$RH_ROOT/harness/calibre/plugin" >/dev/null
 
 case "$MODE" in
   test)
-    rm -f "$OUT"/result.json "$OUT"/page.png "$OUT"/*.diff.png "$OUT"/annotated.epub
+    rm -f "$OUT"/result.json "$OUT"/*.png "$OUT"/annotated.epub
     calibre-debug -r "Reader harness probe" -- "$BOOK" "$OUT/annotated.epub" "$OUT/result.json" \
       >"$OUT/calibre.log" 2>&1
     echo "plugin exit code $?"
@@ -36,19 +37,26 @@ case "$MODE" in
         if [ -n "$WID" ]; then
           xdotool windowmove "$WID" 0 0 windowsize "$WID" "$2" "$3"
           sleep 4
-          # first run shows a welcome page; a Shift press dismisses it without turning the page
-          xdotool windowactivate --sync "$WID" key shift 2>/dev/null || xdotool key shift
+          # First run shows a welcome page over a black background. A Shift
+          # press dismisses it without turning the page. Under load one press
+          # can come too early, so check the picture and try again.
+          for try in 1 2 3 4 5; do
+            xdotool windowactivate --sync "$WID" key shift 2>/dev/null || xdotool key shift
+            sleep "${RH_VIEWER_WAIT:-4}"
+            import -window root "$1/page.png"
+            python3 "$RH_ROOT/tools/imgdiff.py" --mostly-black "$1/page.png" || break
+            echo "viewer still showing the welcome page or a black window (try $try)" >>"$1/calibre.log"
+          done
         else
           echo "viewer window not found" >>"$1/calibre.log"
+          import -window root "$1/page.png"
         fi
-        sleep "${RH_VIEWER_WAIT:-4}"
-        import -window root "$1/page.png"
         kill $VPID 2>/dev/null; wait $VPID 2>/dev/null
       ' "$OUT/annotated.epub" "$OUT" "$W" "$H"
     else
       tail -30 "$OUT/calibre.log"
     fi
-    exec python3 "$RH_ROOT/tools/check.py" --reader calibre --out "$OUT" "$@"
+    exec python3 "$RH_ROOT/tools/check.py" --reader calibre --tool "$TOOL" --out "$OUT" "$@"
     ;;
   dev)
     Xvfb :1 -screen 0 1280x1000x24 >/dev/null 2>&1 &

@@ -48,3 +48,20 @@
 ## Key insight
 
 Running the user's own accessibility gates on a developer tool changed the code, not only the docs. Three number-handling fixes became features of the command-line tool.
+
+
+---
+
+## Update: number-readback (2026-12-11)
+
+Justice approved the plan to make number read-back the first real tool ("go for it"). The read-back rules were drawn from his own number profile (codes not recalled, digits transposed in columns). Claude designed the rules, wrote the three ports, the property and differential tests, the reader displays and the samples, found and fixed two digit-dropping bugs and one flaky capture, and ran all verification.
+
+| Dimension | Justice / Claude |
+|---|---|
+| Architecture & Design | 30 / 70 |
+| Code Generation | 0 / 100 |
+| Testing & Validation | 0 / 100 |
+| Domain Knowledge | 40 / 60 |
+| **Overall for this change** | **10 / 90** |
+
+Key insight: testing the tool against its own inverse (words back to digits) found real errors that hand-written cases had not.

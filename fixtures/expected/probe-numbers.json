@@ -1,0 +1,73 @@
+{
+ "tool": "probe-numbers",
+ "book": "sample",
+ "note": "What each reader must draw, in order. Fields other than text are compared when given.",
+ "units": {
+  "ch1": {
+   "title": "Numbers on the Page",
+   "items": [
+    {
+     "text": "7:45"
+    },
+    {
+     "text": "12"
+    },
+    {
+     "text": "4,096"
+    },
+    {
+     "text": "9"
+    },
+    {
+     "text": "3.14"
+    },
+    {
+     "text": "22"
+    },
+    {
+     "text": "7"
+    }
+   ]
+  },
+  "ch2": {
+   "title": "Second Chapter",
+   "items": [
+    {
+     "text": "2"
+    },
+    {
+     "text": "1,000,000"
+    }
+   ]
+  },
+  "ch3": {
+   "title": "Codes and Counts",
+   "items": [
+    {
+     "text": "0451"
+    },
+    {
+     "text": "250000"
+    },
+    {
+     "text": "12"
+    },
+    {
+     "text": "11"
+    },
+    {
+     "text": "2026"
+    },
+    {
+     "text": "1.2.3"
+    },
+    {
+     "text": "9:00"
+    },
+    {
+     "text": "7:05"
+    }
+   ]
+  }
+ }
+}

@@ -1,9 +1,10 @@
 #!/bin/bash
 # reader-harness command line.
 #   ./rh build                          build the three images
-#   ./rh test [READER|all] [--update-baselines]
-#   ./rh dev READER                     interactive view; prints the address to open
-#   ./rh conformance                    check the probe ports agree
+#   ./rh test [READER|all] [--tool TOOL] [--update-baselines]
+#                                       (all tools unless --tool is given)
+#   ./rh dev READER [--tool TOOL]       interactive view; prints the address to open
+#   ./rh conformance                    check each tool's three ports agree
 #   ./rh selftest                       check the checker rejects wrong answers
 #   ./rh pin koreader|calibre VERSION   move to a new release; the hash is
 #                                       downloaded and written for you
@@ -21,8 +22,8 @@ export RH_BIND="${RH_BIND:-127.0.0.1}"
 
 dev_url() {
   case "$1" in
-    foliate) echo "http://$RH_BIND:8701/" ;;
-    thorium) echo "http://$RH_BIND:8702/" ;;
+    foliate) echo "http://$RH_BIND:8701/?tool=${TOOLS:-number-readback}" ;;
+    thorium) echo "http://$RH_BIND:8702/?tool=${TOOLS:-number-readback}" ;;
     koreader) echo "http://$RH_BIND:8703/vnc.html?autoconnect=1" ;;
     calibre) echo "http://$RH_BIND:8704/vnc.html?autoconnect=1" ;;
   esac
@@ -60,15 +61,30 @@ service_for() {
   esac
 }
 
+all_tools() {
+  python3 -c "import json;print(' '.join(json.load(open('tools/tools.json'))['tools']))"
+}
+
 run_test() {
-  local reader="$1"; shift
+  local reader="$1" tool="$2"; shift 2
   local svc; svc=$(service_for "$reader") || exit 2
   if [ "$svc" = web ]; then
-    docker compose run --rm -T "$svc" test "$reader" "$@"
+    docker compose run --rm -T -e RH_TOOL="$tool" "$svc" test "$reader" "$@"
   else
-    docker compose run --rm -T "$svc" test "$@"
+    docker compose run --rm -T -e RH_TOOL="$tool" "$svc" test "$@"
   fi
 }
+
+# split --tool X out of the remaining arguments
+TOOLS=""
+ARGS=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --tool) TOOLS="${2:?--tool needs a name}"; shift 2 ;;
+    *) ARGS+=("$1"); shift ;;
+  esac
+done
+set -- "${ARGS[@]+"${ARGS[@]}"}"
 
 case "$CMD" in
   build)
@@ -78,18 +94,21 @@ case "$CMD" in
   selftest)
     docker compose run --rm -T --entrypoint python3 web tools/checker-selftest.py ;;
   test)
-    target="${1:-all}"; [ $# -gt 0 ] && shift
+    target=all
+    if [ $# -gt 0 ] && [ "${1#-}" = "$1" ]; then target="$1"; shift; fi
+    [ -n "$TOOLS" ] || TOOLS=$(all_tools)
+    readers="$target"; [ "$target" = all ] && readers="foliate thorium koreader calibre"
+    failed=()
     if [ "$target" = all ]; then
-      failed=()
       docker compose run --rm -T web conformance || failed+=(conformance)
-      for r in foliate thorium koreader calibre; do
-        echo "=== $r"
-        run_test "$r" "$@" || failed+=("$r")
-      done
-      if [ ${#failed[@]} -eq 0 ]; then echo "ALL PASS"; else echo "FAILED: ${failed[*]}"; exit 1; fi
-    else
-      run_test "$target" "$@"
     fi
+    for t in $TOOLS; do
+      for r in $readers; do
+        echo "=== $r / $t"
+        run_test "$r" "$t" "$@" || failed+=("$r/$t")
+      done
+    done
+    if [ ${#failed[@]} -eq 0 ]; then echo "ALL PASS"; else echo "FAILED: ${failed[*]}"; exit 1; fi
     ;;
   pin)
     pin "${1:?usage: ./rh pin koreader|calibre VERSION}" "${2:?usage: ./rh pin koreader|calibre VERSION}" ;;
@@ -98,10 +117,11 @@ case "$CMD" in
     svc=$(service_for "$reader") || exit 2
     echo "Open this address when the reader has started:"
     echo "  $(dev_url "$reader")"
+    tool="${TOOLS:-number-readback}"
     if [ "$svc" = web ]; then
-      docker compose run --rm --service-ports "$svc" dev "$reader"
+      docker compose run --rm --service-ports -e RH_TOOL="$tool" "$svc" dev "$reader"
     else
-      docker compose run --rm --service-ports "$svc" dev
+      docker compose run --rm --service-ports -e RH_TOOL="$tool" "$svc" dev
     fi
     ;;
   *)

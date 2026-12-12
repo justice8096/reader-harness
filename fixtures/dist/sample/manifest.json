@@ -30,6 +30,11 @@
       "href": "OEBPS/ch2.xhtml",
       "type": "application/xhtml+xml",
       "title": "Second Chapter"
+    },
+    {
+      "href": "OEBPS/ch3.xhtml",
+      "type": "application/xhtml+xml",
+      "title": "Codes and Counts"
     }
   ],
   "resources": [
@@ -50,6 +55,10 @@
     {
       "href": "OEBPS/ch2.xhtml",
       "title": "Second Chapter"
+    },
+    {
+      "href": "OEBPS/ch3.xhtml",
+      "title": "Codes and Counts"
     }
   ]
 }

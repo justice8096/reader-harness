@@ -17,7 +17,9 @@ Each reader gets three things:
 
 ## How it fits together
 
-A tool reads the text of one chapter or page. It returns a list of marks (the code calls them annotations). Each mark says where it starts, where it ends, and what kind it is. The format is in `contract/annotation.schema.json`. Positions count Unicode characters, so accented letters and other non-English text land in the right place.
+A tool reads the text of one chapter or page. It returns a list of marks (the code calls them annotations). Each mark says where it starts, where it ends, and what kind it is.
+
+The format is in `contract/annotation.schema.json`. Positions count Unicode characters, so accented letters and other non-English text land in the right place.
 
 A tool never edits the book. Each reader has a small adapter that draws the marks in that reader's own way:
 
@@ -30,23 +32,28 @@ A tool never edits the book. Each reader has a small adapter that draws the mark
 
 calibre's viewer has no plugin hook for drawing on pages. That is why its adapter writes a marked-up copy of the book.
 
-This is what a passing KOReader run looks like. Every number on the page has a yellow highlight:
+This is number-readback in KOReader. Each number is highlighted. Tapping 7:45 opened a note that says "seven forty-five":
 
-![KOReader showing the sample chapter with each number highlighted in yellow](baselines/koreader/page.png)
+![KOReader showing the sample chapter with each number highlighted in yellow, and a note window reading seven forty-five](docs/koreader-readback.png)
 
-## The probe tool
+## Tools
 
-`probe/` holds the reference tool, **probe-numbers**. It marks every number. It exists to prove each harness works, and it is written three times:
+Tools are listed in `tools/tools.json`. Each one is written three times, so every reader can run it without a server:
 
-- JavaScript, for the web readers
+- JavaScript, for the web readers and n8n
 - Lua, for KOReader
-- Python, for calibre
+- Python, for calibre, scripts and Ollama
 
-`probe/cases.json` holds the test cases that all three must agree on.
+| Tool | Folder | What it does |
+|---|---|---|
+| number-readback | `leaves/number-readback/` | Shows every number in words, so you can check it. Long numbers also get their digits in groups of three. See its README. |
+| probe-numbers | `probe/` | Marks every number and nothing else. It is the simplest possible tool, kept to test the harness itself. |
+
+Each tool has a case file that all three versions must agree on.
 
 ## Sample book
 
-`fixtures/build.py` builds a two-chapter EPUB. The text is chosen so the right answer is known. `fixtures/expected.json` lists the numbers each chapter should show. If you change the text, change both files.
+`fixtures/build.py` builds a three-chapter EPUB. The text is chosen so the right answers are known. `fixtures/expected/<tool>.json` lists what each chapter should show for each tool. If you change the text, rebuild and update those files.
 
 ## Running it
 
@@ -64,7 +71,11 @@ You need Docker with the compose plugin, on Linux. All commands run from the rep
    ./rh test
    ```
 
-   Or one reader at a time: `./rh test koreader`
+   This runs every tool in every reader. To narrow it down:
+
+   ```
+   ./rh test koreader --tool number-readback
+   ```
 
 3. Watch a reader in dev mode:
 
@@ -84,11 +95,13 @@ You need Docker with the compose plugin, on Linux. All commands run from the rep
 
    The web readers reload by themselves when you save a file. For KOReader and calibre, close the reader window. It restarts with your changes.
 
-Results go to `out/<reader>/`: `result.json`, `page.png` and a log file.
+Results go to `out/<reader>/<tool>/`: `result.json`, `page.png`, a log file, and for read-back tools `card.png`.
+
+For tools that give a read-back, each test also checks that you can see it. In the web readers and KOReader, the test taps the first number like a person would. Then it checks the card or note that opens.
 
 ## Screenshots
 
-The first run saves each screenshot under `baselines/<reader>/`. Later runs compare against it. A run fails when more than 5 in every 1,000 pixels change. On the sample page that is roughly a few words changing color.
+The first run saves each screenshot under `baselines/<reader>/<tool>/`. Later runs compare against it. A run fails when more than 5 in every 1,000 pixels change. On the sample page that is roughly a few words changing color.
 
 When a screenshot fails, the changed pixels are shown in pink in `out/<reader>/page.diff.png`.
 
@@ -110,13 +123,13 @@ Each download is checked against a pinned SHA-256 hash. You never copy a hash by
 
 It downloads the release, works out the hash, and writes both into the Dockerfile. Then rebuild and refresh the screenshots, as the command tells you.
 
-## Checking the probe ports
+## Checking that the three versions of each tool agree
 
 ```
 ./rh conformance
 ```
 
-This runs `probe/cases.json` through the Python, JavaScript and Lua ports.
+This runs each tool's case file through its Python, JavaScript and Lua versions.
 
 ## Checking the checker
 
@@ -124,13 +137,28 @@ This runs `probe/cases.json` through the Python, JavaScript and Lua ports.
 ./rh selftest
 ```
 
-Run this after `./rh test`. It gives the checker a wrong answer key on purpose, and every reader must fail. This proves a pass means something.
+Run this after `./rh test`. It gives the checker wrong answer keys on purpose. Each key has one mistake: a wrong number, a missing number, a wrong read-back, or a missing grouped form. Every reader must fail every one. This proves a pass means something.
+
+## Samples outside a reader
+
+`samples/` shows number-readback running from other places:
+
+| Folder | Runs it from | Tested how |
+|---|---|---|
+| `samples/python` | the command line | run directly |
+| `samples/n8n` | an n8n workflow (Code node) | imported and run with the n8n command line |
+| `samples/ollama` | a local model that calls it as a tool | run against Ollama with gemma4:e4b and lfm3 |
+| `samples/codex` | a Codex skill | not run yet |
+
+The n8n workflow carries its own copy of the JavaScript code. After changing the tool, run `python3 tools/build-samples.py`. CI fails if you forget.
 
 ## Adding a new tool
 
-1. Write the tool so it takes text and returns the format in `contract/annotation.schema.json`.
-2. Add test cases next to it, in the same shape as `probe/cases.json`.
-3. Point each adapter at the new tool in place of probe-numbers.
+1. Make a folder under `leaves/` with the Python, JavaScript and Lua versions. Each takes text and returns the format in `contract/annotation.schema.json`.
+2. Add a case file in the same shape as `leaves/number-readback/cases.json`.
+3. Add the tool to `tools/tools.json` and `web/tools.mjs`.
+4. Write its answer key in `fixtures/expected/`.
+5. Run `./rh test --tool <name> --update-baselines`, look at every new picture, then commit.
 
 Tools that need a language model should call a local server, such as Ollama. They should switch themselves off when no server answers, so the tools that need no model keep working.
 
@@ -145,13 +173,13 @@ You do not need these, because `./rh dev` prints the address. They are here for 
 
 ## Using the KOReader plugin on a real e-reader
 
-Copy `harness/koreader/rhprobe.koplugin` to the KOReader `plugins` folder on the device. Copy `probe/lua/probe_numbers.lua` into that same plugin folder. The menu item is under Tools.
+Copy `harness/koreader/rhprobe.koplugin` to the KOReader `plugins` folder on the device. Copy `leaves/number-readback/lua/number_readback.lua` into that same plugin folder. The menu item is under Tools: "Read back numbers". Tap a highlighted number to see its read-back.
 
 ## Known limits in this version
 
 - KOReader: EPUB and other reflowable books only. PDF (page-image mode) is not handled yet.
 - foliate-js: PDF needs PDF.js, which the npm package does not bundle. It is not wired in yet.
-- calibre: EPUB only. A mark that crosses an element boundary (for example a number split by bold text) is reported, not drawn.
+- calibre: EPUB only. A mark that crosses an element boundary (for example a number split by bold text) is reported, not drawn. Long read-backs above a short number spread that line out.
 - Thorium Web: the adapter finds pages by watching for page frames. That relies on Thorium's current page layout, not on a published plugin API.
 
 ## How this was built

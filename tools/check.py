@@ -3,13 +3,16 @@
 compare its screenshots with the saved baselines.
 
 Usage:
-  check.py --reader foliate --out out/foliate [--update-baselines] [--no-shots]
+  check.py --reader foliate --tool number-readback --out out/foliate/number-readback
+           [--update-baselines] [--no-shots]
 
 Every reader writes the same result.json shape:
-  { "reader": ..., "units": { "<unit>": { "applied": [{"kind","text"}], "errors": [...] } },
-    "errors": [...] }
-Exit code 0 only when every expected unit is present, the drawn texts
-match the expected list in order, and no errors were recorded.
+  { "reader": ..., "tool": ..., "units": { "<unit>": { "applied": [{"kind","text","label","suggestion"}],
+    "errors": [...] } }, "errors": [...] }
+"applied" is what the reader actually shows, read back from the reader where
+possible. Exit code 0 only when every expected unit is present, the drawn
+texts match in order, every label and suggestion the answer key gives is
+shown, and no errors were recorded.
 """
 import argparse
 import json
@@ -22,38 +25,71 @@ sys.path.insert(0, str(ROOT / "tools"))
 import imgdiff  # noqa: E402
 
 
-def check_result(reader, out):
-    exp_path = Path(os.environ.get("RH_EXPECTED", ROOT / "fixtures" / "expected.json"))
-    expected = json.loads(exp_path.read_text(encoding="utf-8"))
+WEB_READERS = {"foliate", "thorium"}  # these must prove the tap-to-read-back card works
+
+
+def expected_for(tool):
+    if os.environ.get("RH_EXPECTED"):
+        path = Path(os.environ["RH_EXPECTED"])
+    else:
+        registry = json.loads((ROOT / "tools" / "tools.json").read_text(encoding="utf-8"))["tools"]
+        path = ROOT / registry[tool]["expected"]
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def check_result(reader, tool, out):
+    expected = expected_for(tool)
     path = Path(out) / "result.json"
     if not path.exists():
         return [f"{reader}: no result.json in {out}"]
     result = json.loads(path.read_text(encoding="utf-8"))
     problems = [f"{reader}: {e}" for e in result.get("errors", [])]
+    if result.get("tool") and result["tool"] != tool:
+        problems.append(f"{reader}: ran tool {result['tool']}, expected {tool}")
     units = dict(result.get("units", {}))
-    # readers that only know chapter titles (KOReader, Calibre TOC) key units by title
+    # readers that only know chapter titles (KOReader) key units by title
     for unit_id, spec in expected["units"].items():
         if unit_id not in units and spec["title"] in units:
             units[unit_id] = units.pop(spec["title"])
-    only = result.get("units_checked")  # a reader may declare a subset (for example one page)
+    only = result.get("units_checked")  # a reader may declare a subset
     for unit, spec in expected["units"].items():
-        want = spec["numbers"]
         if only is not None and unit not in only:
             continue
         rec = units.get(unit)
         if rec is None:
-            problems.append(f"{reader}: unit {unit} missing (have {sorted(units)})")
+            problems.append(f"{reader}/{unit}: unit missing (have {sorted(units)})")
             continue
         problems += [f"{reader}/{unit}: {e}" for e in rec.get("errors", [])]
-        got = [a["text"] for a in rec.get("applied", [])]
-        if got != want:
-            problems.append(f"{reader}/{unit}: drawn {got}, expected {want}")
+        got = rec.get("applied", [])
+        want = spec["items"]
+        if [g.get("text") for g in got] != [w["text"] for w in want]:
+            problems.append(f"{reader}/{unit}: drawn {[g.get('text') for g in got]}, expected {[w['text'] for w in want]}")
+            continue
+        for g, w in zip(got, want):
+            for field in ("kind", "label", "suggestion"):
+                if field in w and g.get(field) != w[field]:
+                    problems.append(f'{reader}/{unit}: {w["text"]} shows {field} {g.get(field)!r}, expected {w[field]!r}')
+                if field == "suggestion" and field not in w and g.get(field):
+                    problems.append(f'{reader}/{unit}: {w["text"]} shows a suggestion it should not have: {g[field]!r}')
+    card = result.get("card")
+    if card is not None:
+        want = card["expected"]["label"]
+        if card.get("shown") is None:
+            problems.append(f"{reader}: clicking a number opened no read-back card")
+        elif not card.get("visible") or card.get("background") in (None, "transparent", "rgba(0, 0, 0, 0)"):
+            problems.append(f"{reader}: read-back card is not visible or has no background ({card.get('background')!r}); "
+                            "the reader's stylesheet is probably overriding it")
+        elif want not in card["shown"] or (card["expected"].get("suggestion") and card["expected"]["suggestion"] not in card["shown"]):
+            problems.append(f"{reader}: read-back card shows {card['shown']!r}, expected it to contain {want!r}")
+    elif reader in WEB_READERS and any(w.get("label") for spec in expected["units"].values() for w in spec["items"]):
+        problems.append(f"{reader}: no read-back card was checked")
     return problems
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--reader", required=True)
+    ap.add_argument("--tool", default=os.environ.get("RH_TOOL", "probe-numbers"))
     ap.add_argument("--out", required=True)
     ap.add_argument("--update-baselines", action="store_true")
     ap.add_argument("--no-shots", action="store_true")
@@ -61,12 +97,12 @@ def main():
                     help="largest fraction of pixels allowed to differ (default 0.005, which is 5 in 1,000)")
     a = ap.parse_args()
 
-    problems = check_result(a.reader, a.out)
+    problems = check_result(a.reader, a.tool, a.out)
     if not a.no_shots:
         for shot in sorted(Path(a.out).glob("*.png")):
             if shot.name.endswith(".diff.png"):
                 continue
-            base = ROOT / "baselines" / a.reader / shot.name
+            base = ROOT / "baselines" / a.reader / a.tool / shot.name
             msg = imgdiff.compare(shot, base, a.tolerance, update=a.update_baselines)
             print(f"{a.reader}: screenshot {shot.name}: {msg['status']} {msg.get('detail', '')}".rstrip())
             if msg["status"] == "FAIL":
@@ -74,7 +110,7 @@ def main():
 
     for p in problems:
         print("FAIL", p)
-    print(f"{'PASS' if not problems else 'FAIL'} {a.reader}")
+    print(f"{'PASS' if not problems else 'FAIL'} {a.reader} {a.tool}")
     sys.exit(1 if problems else 0)
 
 

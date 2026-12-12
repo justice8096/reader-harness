@@ -1,0 +1,287 @@
+{
+ "description": "Conformance cases for every port of number-readback. Each item: [start, end, text, kind, label, suggestion or null]. Offsets are Unicode code points. Reviewed by hand; change only on purpose.",
+ "cases": [
+  {
+   "name": "time",
+   "text": "The train leaves at 7:45 from platform 12.",
+   "items": [
+    [
+     20,
+     24,
+     "7:45",
+     "number",
+     "seven forty-five",
+     null
+    ],
+    [
+     39,
+     41,
+     "12",
+     "number",
+     "twelve",
+     null
+    ]
+   ]
+  },
+  {
+   "name": "thousands and accented letter",
+   "text": "Your code is 4,096 and the café opens at 9.",
+   "items": [
+    [
+     13,
+     18,
+     "4,096",
+     "number",
+     "four thousand ninety-six",
+     null
+    ],
+    [
+     41,
+     42,
+     "9",
+     "number",
+     "nine",
+     null
+    ]
+   ]
+  },
+  {
+   "name": "decimal and fraction",
+   "text": "A naïve count gives 3.14, not 22/7.",
+   "items": [
+    [
+     20,
+     24,
+     "3.14",
+     "number",
+     "three point one four",
+     null
+    ],
+    [
+     30,
+     34,
+     "22/7",
+     "number",
+     "twenty-two slash seven",
+     null
+    ]
+   ]
+  },
+  {
+   "name": "million",
+   "text": "Page 2 lists 1,000,000 items.",
+   "items": [
+    [
+     5,
+     6,
+     "2",
+     "number",
+     "two",
+     null
+    ],
+    [
+     13,
+     22,
+     "1,000,000",
+     "number",
+     "one million",
+     null
+    ]
+   ]
+  },
+  {
+   "name": "code with leading zero",
+   "text": "Door code 0451.",
+   "items": [
+    [
+     10,
+     14,
+     "0451",
+     "code",
+     "zero four five one",
+     null
+    ]
+   ]
+  },
+  {
+   "name": "long ungrouped number",
+   "text": "About 250000 people came.",
+   "items": [
+    [
+     6,
+     12,
+     "250000",
+     "number",
+     "two hundred fifty thousand",
+     "250 000"
+    ]
+   ]
+  },
+  {
+   "name": "date read literally",
+   "text": "On 12/11/2026 it rained.",
+   "items": [
+    [
+     3,
+     13,
+     "12/11/2026",
+     "number",
+     "twelve slash eleven slash two thousand twenty-six",
+     null
+    ]
+   ]
+  },
+  {
+   "name": "version read literally",
+   "text": "Install version 1.2.3 now.",
+   "items": [
+    [
+     16,
+     21,
+     "1.2.3",
+     "number",
+     "one dot two dot three",
+     null
+    ]
+   ]
+  },
+  {
+   "name": "o'clock and oh",
+   "text": "Open 9:00 to 7:05.",
+   "items": [
+    [
+     5,
+     9,
+     "9:00",
+     "number",
+     "nine o'clock",
+     null
+    ],
+    [
+     13,
+     17,
+     "7:05",
+     "number",
+     "seven oh five",
+     null
+    ]
+   ]
+  },
+  {
+   "name": "hour with leading zero keeps the zero",
+   "text": "Alarm at 01:10.",
+   "items": [
+    [
+     9,
+     14,
+     "01:10",
+     "number",
+     "zero one colon ten",
+     null
+    ]
+   ]
+  },
+  {
+   "name": "leading zero group keeps the zero",
+   "text": "Ref 040,717 and 1,0000.",
+   "items": [
+    [
+     4,
+     11,
+     "040,717",
+     "number",
+     "zero four zero comma seven hundred seventeen",
+     null
+    ],
+    [
+     16,
+     22,
+     "1,0000",
+     "number",
+     "one comma zero zero zero zero",
+     null
+    ]
+   ]
+  },
+  {
+   "name": "long code grouped from the left",
+   "text": "PIN 0012345.",
+   "items": [
+    [
+     4,
+     11,
+     "0012345",
+     "code",
+     "zero zero one two three four five",
+     "001 234 5"
+    ]
+   ]
+  },
+  {
+   "name": "thousands with decimals",
+   "text": "Total 1,000,000.25 paid.",
+   "items": [
+    [
+     6,
+     18,
+     "1,000,000.25",
+     "number",
+     "one million point two five",
+     null
+    ]
+   ]
+  },
+  {
+   "name": "not a time",
+   "text": "Score 25:99.",
+   "items": [
+    [
+     6,
+     11,
+     "25:99",
+     "number",
+     "twenty-five colon ninety-nine",
+     null
+    ]
+   ]
+  },
+  {
+   "name": "zero",
+   "text": "0 items.",
+   "items": [
+    [
+     0,
+     1,
+     "0",
+     "number",
+     "zero",
+     null
+    ]
+   ]
+  },
+  {
+   "name": "sixteen digits fall back to digits",
+   "text": "1234567890123456",
+   "items": [
+    [
+     0,
+     16,
+     "1234567890123456",
+     "number",
+     "one two three four five six seven eight nine zero one two three four five six",
+     "1 234 567 890 123 456"
+    ]
+   ]
+  },
+  {
+   "name": "no numbers",
+   "text": "Nothing else here.",
+   "items": []
+  },
+  {
+   "name": "empty",
+   "text": "",
+   "items": []
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+  "description": "Tools the harness knows. Each tool has the same three ports and a case file. Paths are relative to the repo root.",
+  "tools": {
+    "probe-numbers": {
+      "cases": "probe/cases.json",
+      "py": ["probe/py", "probe_numbers"],
+      "js": "probe/ts/probe-numbers.mjs",
+      "lua": ["probe/lua", "probe_numbers"],
+      "expected": "fixtures/expected/probe-numbers.json"
+    },
+    "number-readback": {
+      "cases": "leaves/number-readback/cases.json",
+      "py": ["leaves/number-readback/py", "number_readback"],
+      "js": "leaves/number-readback/js/number-readback.mjs",
+      "lua": ["leaves/number-readback/lua", "number_readback"],
+      "expected": "fixtures/expected/number-readback.json"
+    }
+  }
+}
