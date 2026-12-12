@@ -23,7 +23,7 @@ function cpIndex(text) {
   return map
 }
 
-export function annotate(text, unitId = 'unit') {
+export function annotate(text, unitId = 'unit', _lang = 'en') { // the probe is language-blind
   const map = cpIndex(text)
   const items = []
   for (const m of text.matchAll(PATTERN)) {

@@ -1,0 +1,94 @@
+{
+ "tool": "number-readback",
+ "book": "sample-pdf",
+ "lang": "en",
+ "note": "What each reader must show, in order. Written by tools/make-expected.py.",
+ "units": {
+  "p1": {
+   "title": "Numbers on the Page",
+   "items": [
+    {
+     "text": "7:45",
+     "kind": "number",
+     "label": "seven forty-five"
+    },
+    {
+     "text": "12",
+     "kind": "number",
+     "label": "twelve"
+    },
+    {
+     "text": "4,096",
+     "kind": "number",
+     "label": "four thousand ninety-six"
+    },
+    {
+     "text": "9",
+     "kind": "number",
+     "label": "nine"
+    },
+    {
+     "text": "3.14",
+     "kind": "number",
+     "label": "three point one four"
+    },
+    {
+     "text": "22/7",
+     "kind": "number",
+     "label": "twenty-two slash seven"
+    }
+   ]
+  },
+  "p2": {
+   "title": "Second Chapter",
+   "items": [
+    {
+     "text": "2",
+     "kind": "number",
+     "label": "two"
+    },
+    {
+     "text": "1,000,000",
+     "kind": "number",
+     "label": "one million"
+    }
+   ]
+  },
+  "p3": {
+   "title": "Codes and Counts",
+   "items": [
+    {
+     "text": "0451",
+     "kind": "code",
+     "label": "zero four five one"
+    },
+    {
+     "text": "250000",
+     "kind": "number",
+     "label": "two hundred fifty thousand",
+     "suggestion": "250 000"
+    },
+    {
+     "text": "12/11/2026",
+     "kind": "number",
+     "label": "twelve slash eleven slash two thousand twenty-six"
+    },
+    {
+     "text": "1.2.3",
+     "kind": "number",
+     "label": "one dot two dot three"
+    },
+    {
+     "text": "9:00",
+     "kind": "number",
+     "label": "nine o'clock"
+    },
+    {
+     "text": "7:05",
+     "kind": "number",
+     "label": "seven oh five"
+    }
+   ]
+  }
+ }
+}

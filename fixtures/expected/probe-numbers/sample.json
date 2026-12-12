@@ -1,0 +1,91 @@
+{
+ "tool": "probe-numbers",
+ "book": "sample",
+ "lang": "en",
+ "note": "What each reader must show, in order. Written by tools/make-expected.py.",
+ "units": {
+  "ch1": {
+   "title": "Numbers on the Page",
+   "items": [
+    {
+     "text": "7:45",
+     "kind": "number"
+    },
+    {
+     "text": "12",
+     "kind": "number"
+    },
+    {
+     "text": "4,096",
+     "kind": "number"
+    },
+    {
+     "text": "9",
+     "kind": "number"
+    },
+    {
+     "text": "3.14",
+     "kind": "number"
+    },
+    {
+     "text": "22",
+     "kind": "number"
+    },
+    {
+     "text": "7",
+     "kind": "number"
+    }
+   ]
+  },
+  "ch2": {
+   "title": "Second Chapter",
+   "items": [
+    {
+     "text": "2",
+     "kind": "number"
+    },
+    {
+     "text": "1,000,000",
+     "kind": "number"
+    }
+   ]
+  },
+  "ch3": {
+   "title": "Codes and Counts",
+   "items": [
+    {
+     "text": "0451",
+     "kind": "number"
+    },
+    {
+     "text": "250000",
+     "kind": "number"
+    },
+    {
+     "text": "12",
+     "kind": "number"
+    },
+    {
+     "text": "11",
+     "kind": "number"
+    },
+    {
+     "text": "2026",
+     "kind": "number"
+    },
+    {
+     "text": "1.2.3",
+     "kind": "number"
+    },
+    {
+     "text": "9:00",
+     "kind": "number"
+    },
+    {
+     "text": "7:05",
+     "kind": "number"
+    }
+   ]
+  }
+ }
+}

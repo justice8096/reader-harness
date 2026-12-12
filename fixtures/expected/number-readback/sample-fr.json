@@ -1,0 +1,89 @@
+{
+ "tool": "number-readback",
+ "book": "sample-fr",
+ "lang": "fr",
+ "note": "What each reader must show, in order. Written by tools/make-expected.py.",
+ "units": {
+  "ch1": {
+   "title": "Les nombres sur la page",
+   "items": [
+    {
+     "text": "7h45",
+     "kind": "number",
+     "label": "sept heures quarante-cinq"
+    },
+    {
+     "text": "12",
+     "kind": "number",
+     "label": "douze"
+    },
+    {
+     "text": "4 096",
+     "kind": "number",
+     "label": "quatre-mille-quatre-vingt-seize"
+    },
+    {
+     "text": "9h",
+     "kind": "number",
+     "label": "neuf heures"
+    },
+    {
+     "text": "3,14",
+     "kind": "number",
+     "label": "trois virgule un quatre"
+    },
+    {
+     "text": "22/7",
+     "kind": "number",
+     "label": "vingt-deux barre oblique sept"
+    }
+   ]
+  },
+  "ch2": {
+   "title": "Codes et comptes",
+   "items": [
+    {
+     "text": "0451",
+     "kind": "code",
+     "label": "zéro quatre cinq un"
+    },
+    {
+     "text": "250000",
+     "kind": "number",
+     "label": "deux-cent-cinquante-mille",
+     "suggestion": "250 000"
+    },
+    {
+     "text": "12/11/2026",
+     "kind": "number",
+     "label": "douze barre oblique onze barre oblique deux-mille-vingt-six"
+    },
+    {
+     "text": "1 000 000",
+     "kind": "number",
+     "label": "un million"
+    },
+    {
+     "text": "80",
+     "kind": "number",
+     "label": "quatre-vingts"
+    },
+    {
+     "text": "1.2.3",
+     "kind": "number",
+     "label": "un point deux point trois"
+    },
+    {
+     "text": "7:05",
+     "kind": "number",
+     "label": "sept heures cinq"
+    },
+    {
+     "text": "9",
+     "kind": "number",
+     "label": "neuf"
+    }
+   ]
+  }
+ }
+}

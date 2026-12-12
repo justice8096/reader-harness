@@ -51,9 +51,20 @@ Tools are listed in `tools/tools.json`. Each one is written three times, so ever
 
 Each tool has a case file that all three versions must agree on.
 
-## Sample book
+## Sample books
 
-`fixtures/build.py` builds a three-chapter EPUB. The text is chosen so the right answers are known. `fixtures/expected/<tool>.json` lists what each chapter should show for each tool. If you change the text, rebuild and update those files.
+`fixtures/build.py` builds four sample books. Their text is chosen so the right answers are known.
+
+| Book id | File | Language | Opened in |
+|---|---|---|---|
+| `sample` | `sample.epub`, 3 chapters | English | all four readers |
+| `sample-fr` | `sample-fr.epub`, 2 chapters | French | all four readers |
+| `sample-es` | `sample-es.epub`, 2 chapters | Spanish | all four readers |
+| `sample-pdf` | `sample.pdf`, 3 pages, the English text | English | foliate-js and KOReader |
+
+Each book declares its language, and every reader passes that language to the tool.
+
+`fixtures/expected/<tool>/<book>.json` lists what each chapter or page should show. If you change the text, run `python3 fixtures/build.py`, then `python3 tools/make-expected.py`, and read the new answer keys before you commit them. CI checks that the keys match the tool.
 
 ## Running it
 
@@ -71,10 +82,10 @@ You need Docker with the compose plugin, on Linux. All commands run from the rep
    ./rh test
    ```
 
-   This runs every tool in every reader. To narrow it down:
+   This runs every tool on each of its books in every reader that can open the book. To narrow it down:
 
    ```
-   ./rh test koreader --tool number-readback
+   ./rh test koreader --tool number-readback --book sample-fr
    ```
 
 3. Watch a reader in dev mode:
@@ -95,15 +106,15 @@ You need Docker with the compose plugin, on Linux. All commands run from the rep
 
    The web readers reload by themselves when you save a file. For KOReader and calibre, close the reader window. It restarts with your changes.
 
-Results go to `out/<reader>/<tool>/`: `result.json`, `page.png`, a log file, and for read-back tools `card.png`.
+Results go to `out/<reader>/<tool>/<book>/`: `result.json`, `page.png`, a log file, and for read-back tools `card.png`.
 
 For tools that give a read-back, each test also checks that you can see it. In the web readers and KOReader, the test taps the first number like a person would. Then it checks the card or note that opens.
 
 ## Screenshots
 
-The first run saves each screenshot under `baselines/<reader>/<tool>/`. Later runs compare against it. A run fails when more than 5 in every 1,000 pixels change. On the sample page that is roughly a few words changing color.
+The first run saves each screenshot under `baselines/<reader>/<tool>/<book>/`. Later runs compare against it. A run fails when more than 5 in every 1,000 pixels change. On the sample page that is roughly a few words changing color.
 
-When a screenshot fails, the changed pixels are shown in pink in `out/<reader>/page.diff.png`.
+When a screenshot fails, the changed pixels are shown in pink in `out/<reader>/<tool>/<book>/page.diff.png`.
 
 After an intended visual change, save new pictures:
 
@@ -148,7 +159,13 @@ Run this after `./rh test`. It gives the checker wrong answer keys on purpose. E
 | `samples/python` | the command line | run directly |
 | `samples/n8n` | an n8n workflow (Code node) | imported and run with the n8n command line |
 | `samples/ollama` | a local model that calls it as a tool | run against Ollama with gemma4:e4b and lfm3 |
-| `samples/codex` | a Codex skill | not run yet |
+| `samples/codex` | a Codex skill | run with Codex CLI 0.177.1 on Windows on 11 December 2026: it found the skill, ran the script on the French sample chapter and passed all 6 read-backs through unchanged |
+
+All four take a language. The default is English.
+
+- Python script and Codex skill: `--lang fr`
+- n8n: a `lang` field in each item
+- Ollama: a `lang` tool argument
 
 The n8n workflow carries its own copy of the JavaScript code. After changing the tool, run `python3 tools/build-samples.py`. CI fails if you forget.
 
@@ -157,7 +174,7 @@ The n8n workflow carries its own copy of the JavaScript code. After changing the
 1. Make a folder under `leaves/` with the Python, JavaScript and Lua versions. Each takes text and returns the format in `contract/annotation.schema.json`.
 2. Add a case file in the same shape as `leaves/number-readback/cases.json`.
 3. Add the tool to `tools/tools.json` and `web/tools.mjs`.
-4. Write its answer key in `fixtures/expected/`.
+4. Add the tool's books in `tools/tools.json`, then run `python3 tools/make-expected.py` and read each answer key it writes in `fixtures/expected/<tool>/`.
 5. Run `./rh test --tool <name> --update-baselines`, look at every new picture, then commit.
 
 Tools that need a language model should call a local server, such as Ollama. They should switch themselves off when no server answers, so the tools that need no model keep working.
@@ -177,9 +194,9 @@ Copy `harness/koreader/rhprobe.koplugin` to the KOReader `plugins` folder on the
 
 ## Known limits in this version
 
-- KOReader: EPUB and other reflowable books only. PDF (page-image mode) is not handled yet.
-- foliate-js: PDF needs PDF.js, which the npm package does not bundle. It is not wired in yet.
-- calibre: EPUB only. A mark that crosses an element boundary (for example a number split by bold text) is reported, not drawn. Long read-backs above a short number spread that line out.
+- KOReader PDF: KOReader highlights whole words on a PDF page, so "12." is shaded with its full stop. The read-back itself is only the number.
+- foliate-js PDF: foliate-js comes from a pinned git commit, because the npm release does not include PDF.js. The PDF has a text layer; scanned PDFs need OCR first.
+- calibre and Thorium Web: EPUB only. A mark that crosses an element boundary (for example a number split by bold text) is reported, not drawn. Long read-backs above a short number spread that line out.
 - Thorium Web: the adapter finds pages by watching for page frames. That relies on Thorium's current page layout, not on a published plugin API.
 
 ## How this was built

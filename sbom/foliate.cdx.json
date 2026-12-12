@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:bba900a4-7af4-4617-b3e2-b14645301fcf",
+  "serialNumber": "urn:uuid:92d4a2b4-d021-45e6-9aa6-ab7eb20bb81b",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-11T18:16:50.381Z",
+    "timestamp": "2026-12-11T23:36:06.615Z",
     "lifecycles": [
       {
         "phase": "build"
@@ -20,7 +20,7 @@
     ],
     "component": {
       "bom-ref": "reader-harness-foliate@0.1.0",
-      "type": "library",
+      "type": "application",
       "name": "foliate",
       "version": "0.1.0",
       "scope": "required",
@@ -141,6 +141,57 @@
       ]
     },
     {
+      "bom-ref": "@rollup/rollup-linux-x64-musl@4.70.2",
+      "type": "library",
+      "name": "@rollup/rollup-linux-x64-musl",
+      "version": "4.70.2",
+      "scope": "optional",
+      "author": "Lukas Taegert-Atkinson",
+      "description": "Native bindings for Rollup",
+      "purl": "pkg:npm/%40rollup/rollup-linux-x64-musl@4.70.2",
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@rollup/rollup-linux-x64-musl"
+        },
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@rollup/rollup-linux-x64-musl/-/rollup-linux-x64-musl-4.70.2.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/rollup/rollup.git"
+        },
+        {
+          "type": "website",
+          "url": "https://rollupjs.org/"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/rollup/rollup/issues"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "ba1b6246f26a70f2e9b3977f4ef658ac00737f86519897f7893c72e5cbd32b53eda10a4643a116898a1b4c40e6d5e78257d26451bc3f68fe219c7d5f81b40330"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
       "bom-ref": "@types/estree@1.0.11",
       "type": "library",
       "name": "@types/estree",
@@ -180,52 +231,6 @@
         {
           "alg": "SHA-512",
           "content": "60174d7b925c8d8474b0f8495b54087910a6235d58858bda46e182b3df9609e4d36fe6216f6044d9731ee7fc00a85d7414ae60dfeab53c38500017d3eda5f482"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ]
-    },
-    {
-      "bom-ref": "construct-style-sheets-polyfill@3.1.0",
-      "type": "library",
-      "name": "construct-style-sheets-polyfill",
-      "version": "3.1.0",
-      "scope": "required",
-      "description": "Constructible style sheets/adopted style sheets polyfill",
-      "purl": "pkg:npm/construct-style-sheets-polyfill@3.1.0",
-      "properties": [
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/construct-style-sheets-polyfill"
-        }
-      ],
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://registry.npmjs.org/construct-style-sheets-polyfill/-/construct-style-sheets-polyfill-3.1.0.tgz"
-        },
-        {
-          "type": "vcs",
-          "url": "git+https://github.com/calebdwilliams/construct-style-sheets.git"
-        },
-        {
-          "type": "website",
-          "url": "https://github.com/calebdwilliams/construct-style-sheets#readme"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/calebdwilliams/construct-style-sheets/issues"
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "1c12ca3f4721cfc04063aac177375ad75737c0065e099fa4206e307950b634cdc05f3c71d3d9e17bcb7449035d96802f83918bb87c2aff448f38e48fbed09c2b"
         }
       ],
       "licenses": [
@@ -338,14 +343,14 @@
       ]
     },
     {
-      "bom-ref": "foliate-js@1.0.1",
+      "bom-ref": "foliate-js@0.0.0",
       "type": "library",
       "name": "foliate-js",
-      "version": "1.0.1",
+      "version": "0.0.0",
       "scope": "required",
       "author": "John Factotum",
       "description": "Render e-books in the browser",
-      "purl": "pkg:npm/foliate-js@1.0.1",
+      "purl": "pkg:npm/foliate-js@0.0.0?vcs_url=git+https://github.com/johnfactotum/foliate-js.git#78914aef4466eb960965702401634c2cb348e9b1",
       "properties": [
         {
           "name": "cdx:npm:package:path",
@@ -355,7 +360,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/foliate-js/-/foliate-js-1.0.1.tgz"
+          "url": "git+https://github.com/johnfactotum/foliate-js.git#78914aef4466eb960965702401634c2cb348e9b1"
         },
         {
           "type": "vcs",
@@ -373,7 +378,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "0a3e21dae6f969503ec9481b86f5610b2c708b418f178a723416ba2f0f7ee96298d51781c62a48b67da41013babbb56eff16178caef5d51ef8fadfb25bfd2ee7"
+          "content": "217981ab9c0729b6f68be962ee8cb3af5e812268d7d9745e8db229d9832d4e9277fd794bb52f6c790a3e8e62fc9d5a27e64f3fa631383e9d26fbdb3d8c1cdc57"
         }
       ],
       "licenses": [
@@ -797,7 +802,7 @@
     {
       "ref": "reader-harness-foliate@0.1.0",
       "dependsOn": [
-        "foliate-js@1.0.1",
+        "foliate-js@0.0.0",
         "vite@7.3.8"
       ]
     },
@@ -810,11 +815,11 @@
       "dependsOn": []
     },
     {
-      "ref": "@types/estree@1.0.11",
+      "ref": "@rollup/rollup-linux-x64-musl@4.70.2",
       "dependsOn": []
     },
     {
-      "ref": "construct-style-sheets-polyfill@3.1.0",
+      "ref": "@types/estree@1.0.11",
       "dependsOn": []
     },
     {
@@ -830,10 +835,8 @@
       ]
     },
     {
-      "ref": "foliate-js@1.0.1",
-      "dependsOn": [
-        "construct-style-sheets-polyfill@3.1.0"
-      ]
+      "ref": "foliate-js@0.0.0",
+      "dependsOn": []
     },
     {
       "ref": "nanoid@3.3.20",
@@ -859,7 +862,8 @@
       "ref": "rollup@4.70.2",
       "dependsOn": [
         "@types/estree@1.0.11",
-        "@rollup/rollup-linux-x64-gnu@4.70.2"
+        "@rollup/rollup-linux-x64-gnu@4.70.2",
+        "@rollup/rollup-linux-x64-musl@4.70.2"
       ]
     },
     {

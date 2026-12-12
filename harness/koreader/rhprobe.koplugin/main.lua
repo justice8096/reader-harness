@@ -129,6 +129,18 @@ function RHProbe:walkUnit(xp_start, xp_stop)
     return table.concat(parts), xps
 end
 
+-- The book's language from its metadata (EPUB dc:language, PDF info), or English.
+function RHProbe:bookLang()
+    local props = self.ui.doc_props or {}
+    local lang = props.language
+    if (not lang or lang == "") and self.ui.document.getProps then
+        local ok, p = pcall(self.ui.document.getProps, self.ui.document)
+        if ok and p then lang = p.language end
+    end
+    if not lang or lang == "" then lang = "en" end
+    return lang
+end
+
 -- Units are the TOC entries in order; each runs to the next entry.
 function RHProbe:units()
     local toc = self.ui.document:getToc() or {}
@@ -145,8 +157,8 @@ end
 function RHProbe:markUnit(unit)
     local doc = self.ui.document
     local text, xps = self:walkUnit(unit.xp, unit.stop)
-    local result = probe.annotate(text, unit.title)
-    local record = { unit = unit.title, length = result.unit.length, tool = result.tool,
+    local result = probe.annotate(text, unit.title, self:bookLang())
+    local record = { unit = unit.title, lang = result.lang, length = result.unit.length, tool = result.tool,
                      items = {}, applied = {}, errors = {} }
     for _, it in ipairs(result.items) do
         record.items[#record.items + 1] = { start = it.start, ["end"] = it["end"], kind = it.kind, text = it.text }
@@ -179,11 +191,99 @@ function RHProbe:markUnit(unit)
     return record
 end
 
+-- ------------------------------------------------------------ PDF (paging)
+-- A page's text is built from its words; each word keeps its box, so a match
+-- can be turned back into page boxes. A match inside a word gets the part of
+-- the word box that covers its characters.
+local function utf8_len(s)
+    local n = 0
+    for _ in s:gmatch("[%z\1-\127\194-\244][\128-\191]*") do n = n + 1 end
+    return n
+end
+
+function RHProbe:pageUnit(pageno)
+    local lines = self.ui.document:getPageTextBoxes(pageno) or {}
+    local parts, words, pos = {}, {}, 0
+    for li, line in ipairs(lines) do
+        if li > 1 then parts[#parts + 1] = "\n"; pos = pos + 1 end
+        for wi, w in ipairs(line) do
+            if wi > 1 then parts[#parts + 1] = " "; pos = pos + 1 end
+            local word = w.word or ""
+            local n = utf8_len(word)
+            words[#words + 1] = { start = pos, ["end"] = pos + n, box = w, word = word }
+            parts[#parts + 1] = word
+            pos = pos + n
+        end
+    end
+    return table.concat(parts), words
+end
+
+function RHProbe:markPage(pageno)
+    local text, words = self:pageUnit(pageno)
+    local unit_id = "p" .. pageno
+    local result = probe.annotate(text, unit_id, self:bookLang())
+    local record = { unit = unit_id, lang = result.lang, length = result.unit.length, tool = result.tool,
+                     items = {}, applied = {}, errors = {} }
+    for _, it in ipairs(result.items) do
+        record.items[#record.items + 1] = { start = it.start, ["end"] = it["end"], kind = it.kind, text = it.text }
+        local pboxes, drawn = {}, {}
+        for _, w in ipairs(words) do
+            local a, b = math.max(it.start, w.start), math.min(it["end"], w["end"])
+            if a < b then
+                local n = w["end"] - w.start
+                local bx = w.box
+                local x0 = bx.x0 + (bx.x1 - bx.x0) * (a - w.start) / n
+                local x1 = bx.x0 + (bx.x1 - bx.x0) * (b - w.start) / n
+                pboxes[#pboxes + 1] = { x = x0, y = bx.y0, w = x1 - x0, h = bx.y1 - bx.y0 }
+                -- the characters of this word that the box covers
+                local chars, k = {}, 0
+                for ch in w.word:gmatch("[%z\1-\127\194-\244][\128-\191]*") do
+                    if k >= a - w.start and k < b - w.start then chars[#chars + 1] = ch end
+                    k = k + 1
+                end
+                drawn[#drawn + 1] = table.concat(chars)
+            end
+        end
+        local drawn_text = table.concat(drawn, " ")
+        if drawn_text ~= it.text then
+            record.errors[#record.errors + 1] = string.format('offset mismatch: wanted "%s", boxes cover "%s"', it.text, drawn_text)
+        end
+        if #pboxes > 0 then
+            local first, last = pboxes[1], pboxes[#pboxes]
+            local item = {
+                page = pageno,
+                pos0 = { page = pageno, x = first.x, y = first.y + first.h / 2 },
+                pos1 = { page = pageno, x = last.x + last.w, y = last.y + last.h / 2 },
+                pboxes = pboxes, text = it.text,
+                drawer = "lighten", color = "yellow", note = note_for(it),
+            }
+            local index = self.ui.annotation:addItem(item)
+            self.ui:handleEvent(Event:new("AnnotationsModified", { item, nb_highlights_added = 1, index_modified = index }))
+            local stored = self.ui.annotation.annotations[index] or {}
+            local shown = { kind = it.kind, text = stored.text or "" }
+            shown.label, shown.suggestion = parse_note(stored.note)
+            record.applied[#record.applied + 1] = shown
+            if shown.label and not self.first_labelled then
+                self.first_labelled = { page = pageno, box = first, label = it.label, suggestion = it.suggestion }
+            end
+        else
+            record.errors[#record.errors + 1] = "no word box for item " .. it.text
+        end
+    end
+    return record
+end
+
 function RHProbe:markAll()
     local out = { reader = "koreader", tool = TOOL_ID, units = {}, errors = {}, done = false }
     self.first_labelled = nil
     if not self.ui.rolling then
-        out.errors[#out.errors + 1] = "only reflowable (crengine) documents are handled in this version"
+        for pageno = 1, self.ui.document:getPageCount() do
+            local ok, rec = pcall(self.markPage, self, pageno)
+            if ok then out.units[rec.unit] = rec
+            else out.errors[#out.errors + 1] = tostring(rec) end
+        end
+        UIManager:setDirty(self.view.dialog, "full")
+        out.done = true
         return out
     end
     for _, unit in ipairs(self:units()) do
@@ -210,8 +310,15 @@ function RHProbe:onReaderReady()
         local ok, out = pcall(self.markAll, self)
         if not ok then out = { reader = "koreader", units = {}, errors = { tostring(out) }, done = false } end
         -- show the first chapter for the screenshot
-        local first = self:units()[1]
-        if first then self.ui:handleEvent(Event:new("GotoXPointer", first.xp, first.xp)) end
+        if self.ui.rolling then
+            local first = self:units()[1]
+            if first then self.ui:handleEvent(Event:new("GotoXPointer", first.xp, first.xp)) end
+        else
+            -- one page per screen: in continuous scroll a tap can land on
+            -- the same page coordinates of two pages at once
+            self.ui:handleEvent(Event:new("SetScrollMode", false))
+            self.ui:handleEvent(Event:new("GotoPage", 1))
+        end
         UIManager:scheduleIn(1, function()
             -- close first-run messages and toasts so screenshots are stable
             for i = #UIManager._window_stack, 1, -1 do
@@ -226,8 +333,13 @@ function RHProbe:onReaderReady()
                 return
             end
             -- tap the number the way a reader would
-            local boxes = self.ui.document:getScreenBoxesFromPositions(mark.pos0, mark.pos1, true) or {}
-            local b = boxes[1]
+            local b
+            if self.ui.rolling then
+                local boxes = self.ui.document:getScreenBoxesFromPositions(mark.pos0, mark.pos1, true) or {}
+                b = boxes[1]
+            else
+                b = self.view:pageToScreenTransform(mark.page, Geom:new(mark.box))
+            end
             if not b then
                 out.errors[#out.errors + 1] = "no screen box for the first labelled number"
                 self:finishSelfTest(outdir, out)

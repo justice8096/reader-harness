@@ -25,11 +25,13 @@ def code_node_js():
         "// number-readback, copied from leaves/number-readback/js/number-readback.mjs\n"
         "// by tools/build-samples.py. Edit the original, then rebuild.\n"
         + src
-        + "\n// n8n: read the 'text' field of each item, return its read-backs\n"
+        + "\n// n8n: read the 'text' field (and optional 'lang': en, fr, es, es-ES)\n"
+        "// of each item, return its read-backs\n"
         "return $input.all().map(item => {\n"
         "  const text = String(item.json.text ?? '')\n"
-        "  const readback = annotate(text).items.map(({ _u16, ...rest }) => rest)\n"
-        "  return { json: { text, readback } }\n"
+        "  const lang = String(item.json.lang ?? 'en')\n"
+        "  const readback = annotate(text, 'unit', lang).items.map(({ _u16, ...rest }) => rest)\n"
+        "  return { json: { text, lang, readback } }\n"
         "})\n"
     )
 
